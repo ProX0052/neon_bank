@@ -225,11 +225,14 @@
                 </div>
 
                 <div class="panel">
-                    <div class="panel-title"><span>👑 Платная VIP-Подписка</span><span class="tag gold" id="vipStatusTag">Не активна</span></div>
+                         <div class="panel-title"><span>👑 Платная VIP-Подписка</span><span class="tag gold" id="vipStatusTag">Не активна</span></div>
                     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-                        Стоимость: <strong>5 💠 ВИ / 24ч</strong>. Привилегии: <strong>x2 доход от бизнеса</strong>, <strong>+50% к дивидендам акций</strong>, <strong>0% комиссии</strong> на переводы.
+                        Стоимость: <strong>100 💠 ВИ / 24ч</strong>. Привилегии: <strong>x2 доход от бизнеса</strong>, <strong>+50% к дивидендам акций</strong>, <strong>0% комиссии</strong> на переводы.
                     </p>
-                    <button class="gold-btn" id="vipToggleBtn" onclick="toggleVipSubscription()">👑 Активировать VIP (5 💠 ВИ)</button>
+                    <button class="gold-btn" id="vipToggleBtn" onclick="toggleVipSubscription()">👑 Активировать VIP (100 💠 ВИ)</button>
+
+                    </p>
+                    <button class="gold-btn" id="vipToggleBtn" onclick="toggleVipSubscription()">👑 Активировать VIP (100 💠 ВИ)</button>
                 </div>
             </div>
 
@@ -1614,7 +1617,7 @@
                 document.getElementById('dealRatingHint').innerText = `Рейтинг: ${score}`;
 
                 document.getElementById('vipStatusTag').innerText = vip ? '👑 VIP АКТИВЕН' : 'Не активна';
-                document.getElementById('vipToggleBtn').innerText = vip ? '👑 Продлить VIP ещё на 24ч (5 💠 ВИ)' : '👑 Активировать VIP (5 💠 ВИ)';
+                document.getElementById('vipToggleBtn').innerText = vip ? '👑 Продлить VIP ещё на 24ч (100 💠 ВИ)' : '👑 Активировать VIP (100 💠 ВИ)';
 
                 const botActive = active.bot && active.bot.active;
                 document.getElementById('botStatusTag').innerText = botActive ? `Работает (Бюджет: ${active.bot.budgetVi.toFixed(1)} ВИ)` : 'Выключен';
