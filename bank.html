@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON BANK // Полная Империя v14</title>
+    <style>
+        :root {
+            --bg-dark: #060b10;
+            --card-bg: #0c1620;
+            --neon-green: #00ff88;
+            --neon-cyan: #00e5ff;
+            --neon-red: #ff2a5f;
+            --neon-gold: #ffd700;
+            --neon-purple: #c850ff;
+            --text-main: #e0f7fa;
+            --text-muted: #6c8b99;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 16px;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 255, 136, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(0, 229, 255, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+        h1, h2, h3 { text-transform: uppercase; letter-spacing: 1.5px; }
+        .main-menu-overlay {
+            position: fixed; inset: 0; background: radial-gradient(circle at center, #0c1f29 0%, #05090d 100%);
+            z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 20px; transition: 0.4s;
+        }
+        .main-menu-overlay.hidden { opacity: 0; pointer-events: none; }
+        .menu-box {
+            background: rgba(12, 22, 32, 0.94); border: 1px solid var(--neon-green);
+            box-shadow: 0 0 35px rgba(0, 255, 136, 0.25); border-radius: 16px;
+            padding: 32px; max-width: 450px; width: 100%;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 14px; border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+            margin-bottom: 12px; flex-wrap: wrap; gap: 12px;
+        }
+        .logo {
+            font-size: 24px; font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+        .header-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .news-ticker {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.12), rgba(0, 229, 255, 0.12));
+            border: 1px solid var(--neon-gold); border-radius: 8px; padding: 9px 14px;
+            margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--neon-gold);
+        }
+        .tabs-nav {
+            display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2); padding-bottom: 10px;
+        }
+        .tab-btn {
+            width: auto; margin: 0; padding: 8px 11px; border-radius: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.3); background: rgba(12, 22, 32, 0.85);
+            color: var(--text-muted); font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .tab-btn:hover { border-color: var(--neon-cyan); color: var(--text-main); background: rgba(0, 229, 255, 0.1); }
+        .tab-btn.active {
+            border-color: var(--neon-green); color: var(--bg-dark);
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.4);
+        }
+        .tab-content { display: none; animation: fadeIn 0.2s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; max-width: 1240px; margin: 0 auto; }
+        .single-col { max-width: 820px; margin: 0 auto; }
+        .panel {
+            background: var(--card-bg); border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 12px; padding: 18px; box-shadow: 0 0 15px rgba(0, 229, 255, 0.05); margin-bottom: 18px;
+        }
+        .panel-title {
+            color: var(--neon-cyan); font-size: 14px; margin-bottom: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 8px; gap: 8px; flex-wrap: wrap;
+        }
+        input, select, button {
+            width: 100%; padding: 9px 11px; margin-bottom: 10px; border-radius: 6px;
+            border: 1px solid rgba(0, 255, 136, 0.3); background: rgba(6, 11, 16, 0.85);
+            color: var(--text-main); font-size: 13px; outline: none;
+        }
+        input:focus, select:focus { border-color: var(--neon-green); box-shadow: 0 0 8px rgba(0, 255, 136, 0.35); }
+        button {
+            background: linear-gradient(90deg, rgba(0, 255, 136, 0.15), rgba(0, 229, 255, 0.15));
+            border: 1px solid var(--neon-green); color: var(--neon-green);
+            font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 0.8px; transition: 0.2s;
+        }
+        button:hover { background: var(--neon-green); color: var(--bg-dark); box-shadow: 0 0 14px var(--neon-green); }
+        button.cyan-btn { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+        button.cyan-btn:hover { background: var(--neon-cyan); color: var(--bg-dark); box-shadow: 0 0 14px var(--neon-cyan); }
+        button.gold-btn { border-color: var(--neon-gold); color: var(--neon-gold); background: rgba(255, 215, 0, 0.1); }
+        button.gold-btn:hover { background: var(--neon-gold); color: var(--bg-dark); box-shadow: 0 0 14px var(--neon-gold); }
+        button.purple-btn { border-color: var(--neon-purple); color: var(--neon-purple); background: rgba(200, 80, 255, 0.1); }
+        button.purple-btn:hover { background: var(--neon-purple); color: #fff; box-shadow: 0 0 14px var(--neon-purple); }
+        button.danger-btn { border-color: var(--neon-red); color: var(--neon-red); padding: 7px 10px; font-size: 11px; width: auto; margin: 0; }
+        button.danger-btn:hover { background: var(--neon-red); color: #fff; }
+        button.header-btn { padding: 7px 10px; font-size: 11px; width: auto; margin: 0; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .mini-status-bar {
+            background: rgba(12, 22, 32, 0.92); border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 10px; padding: 9px 14px; margin-bottom: 16px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px;
+        }
+        .bank-card {
+            background: linear-gradient(135deg, #0d252c 0%, #071917 100%);
+            border: 1px solid var(--neon-green); border-radius: 14px; padding: 18px;
+            margin-bottom: 14px; position: relative; box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+        }
+        .bank-card.vip-card { border-color: var(--neon-gold); box-shadow: 0 0 25px rgba(255, 215, 0, 0.25); }
+        .card-system { position: absolute; top: 18px; right: 18px; font-weight: 900; font-size: 17px; color: var(--neon-cyan); }
+        .card-owner { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+        .card-balances { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .bal-box { background: rgba(0, 0, 0, 0.42); padding: 9px 11px; border-radius: 8px; border-left: 3px solid var(--neon-gold); flex: 1; min-width: 105px; }
+        .bal-box.vi { border-left-color: var(--neon-purple); }
+        .bal-box.euro { border-left-color: var(--neon-cyan); }
+        .bal-amount { font-size: 16px; font-weight: bold; }
+        .card-perk { font-size: 12px; color: var(--neon-green); background: rgba(0, 255, 136, 0.1); padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; }
+        .list-item, .tech-card, .coin-card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 11px; border-radius: 8px; margin-bottom: 9px;
+        }
+        .list-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .tech-card.owned, .coin-card.selected { border-color: var(--neon-green); background: rgba(0, 255, 136, 0.07); }
+        .tag { font-size: 11px; padding: 3px 6px; border-radius: 4px; background: rgba(0, 229, 255, 0.15); color: var(--neon-cyan); }
+        .tag.gold { background: rgba(255, 215, 0, 0.15); color: var(--neon-gold); }
+        .tag.red { background: rgba(255, 42, 95, 0.2); color: var(--neon-red); }
+        .tag.purple { background: rgba(200, 80, 255, 0.2); color: var(--neon-purple); }
+        .chart-bars {
+            display: flex; align-items: flex-end; gap: 6px; height: 105px;
+            background: rgba(0,0,0,0.45); padding: 10px; border-radius: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.2); margin-bottom: 12px;
+        }
+        .bar-col { flex: 1; background: linear-gradient(180deg, var(--neon-green), var(--neon-cyan)); border-radius: 3px 3px 0 0; min-height: 4px; transition: 0.3s; }
+        .log-box { max-height: 360px; overflow-y: auto; font-size: 12px; color: var(--text-muted); }
+        .log-box div { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .flex-row { display: flex; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div class="main-menu-overlay" id="mainMenuOverlay">
+        <div class="menu-box">
+            <div class="logo" style="font-size: 30px; margin-bottom: 8px;">⚡ NEON BANK v14</div>
+            <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 18px;">
+                Форбс | Кредитный рейтинг | Дивиденды | Аукцион | VIP | Авто-бот | Офшор | Синдикаты
+            </p>
+            <div id="menuStatsSummary" style="background: rgba(0,0,0,0.45); padding: 12px; border-radius: 8px; margin-bottom: 18px; font-size: 13px; border: 1px solid rgba(0,229,255,0.2);">
+                Аккаунтов пока нет. Войдите в терминал, чтобы открыть первый счет.
+            </div>
+            <button onclick="enterTerminal()" style="padding: 13px; font-size: 14px; margin-bottom: 10px;">▶ Войти в терминал</button>
+            <button class="gold-btn" onclick="document.getElementById('importFileInput').click()" style="margin-bottom: 0;">📂 Загрузить сохранение (.json)</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="logo">⚡ NEON BANK // v14</div>
+        <div class="header-controls">
+            <button class="header-btn" onclick="openMainMenu()">🏠 Меню</button>
+            <select id="activeAccountSelect" onchange="switchAccount()" style="margin: 0; min-width: 150px; width: auto;">
+                <option value="">-- Нет аккаунтов --</option>
+            </select>
+            <button class="purple-btn header-btn" onclick="cycleSeason()">🌍 Сменить эпоху</button>
+            <button class="gold-btn header-btn" onclick="triggerRandomNews()">📰 Новость</button>
+            <button class="cyan-btn header-btn" onclick="exportBackup()">💾 Сейв</button>
+            <button class="gold-btn header-btn" onclick="document.getElementById('importFileInput').click()">📂 Загр.</button>
+            <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importBackup(event)">
+            <button class="danger-btn" onclick="resetAllData()">Сброс</button>
+        </div>
+    </div>
+
+    <div class="news-ticker" id="newsTickerBox">
+        <span>📰 <strong>СВОДКА:</strong> Рынок стабилен.</span>
+        <span class="tag purple" id="seasonBadge">Эпоха: Стабильный Рынок</span>
+    </div>
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="openTab('tab-account', this)">👤 Счет и VIP</button>
+        <button class="tab-btn" onclick="openTab('tab-forbes', this)">🏆 Форбс</button>
+        <button class="tab-btn" onclick="openTab('tab-deals', this)">📈 Вклады/Кредиты</button>
+        <button class="tab-btn" onclick="openTab('tab-market', this)">📊 Биржа и Бот</button>
+        <button class="tab-btn" onclick="openTab('tab-auction', this)">🔨 Аукцион</button>
+        <button class="tab-btn" onclick="openTab('tab-syndicate', this)">🤝 Синдикаты</button>
+        <button class="tab-btn" onclick="openTab('tab-offshore', this)">🕶️ Офшор/Ломбард</button>
+        <button class="tab-btn" onclick="openTab('tab-business', this)">🏢 Бизнес/Жильё</button>
+        <button class="tab-btn" onclick="openTab('tab-taxes', this)">🧾 Налоги/ЖКХ</button>
+        <button class="tab-btn" onclick="openTab('tab-exchange', this)">💱 Обменник</button>
+        <button class="tab-btn" onclick="openTab('tab-tech', this)">🛸 Техника и Логи</button>
+    </div>
+
+    <div class="mini-status-bar" id="miniStatusBar">
+        <span style="color: var(--text-muted);">Аккаунт не выбран</span>
+    </div>
+
+    <div id="tab-account" class="tab-content active">
+        <div class="grid">
+            <div>
+                <div class="panel">
+                    <div class="panel-title"><span>👤 Активный счет и Карта</span><span class="tag" id="creditScoreBadge">Рейтинг: 500</span></div>
+                    <div id="activeCardDisplay"><p style="color: var(--text-muted); font-size: 13px;">Создайте аккаунт справа.</p></div>
+                    <div id="manualBalanceControls" style="display: none; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                        <div style="font-size: 11px; color: var(--neon-cyan); margin-bottom: 6px;">РУЧНАЯ КОРРЕКТИРОВКА БАЛАНСА:</div>
+                        <div class="flex-row">
+                            <input type="number" id="manualAmount" placeholder="Сумма" step="0.1">
+                            <select id="manualCurrency">
+                                <option value="VI">💠 ВИ (средняя)</option>
+                                <option value="EUR">€ Евро (дешёвая)</option>
+                                <option value="RUB">💎 ₽ Рубли (редкая)</option>
+                            </select>
+                        </div>
+                        <div class="flex-row">
+                            <button onclick="adjustBalance(1)">+ Пополнить</button>
+                            <button class="cyan-btn" onclick="adjustBalance(-1)">- Списать</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title"><span>👑 Платная VIP-Подписка</span><span class="tag gold" id="vipStatusTag">Не активна</span></div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                        Стоимость: <strong>5 💠 ВИ / 24ч</strong>. Привилегии: <strong>x2 доход от бизнеса</strong>, <strong>+50% к дивидендам акций</strong>, <strong>0% комиссии</strong> на переводы.
+                    </p>
+                    <button class="gold-btn" id="vipToggleBtn" onclick="toggleVipSubscription()">👑 Активировать VIP (5 💠 ВИ)</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <div class="panel-title"><span>💸 Перевод клиенту</span><span class="tag" id="transferFeeBadge">Комиссия 1%</span></div>
+                    <select id="transferToSelect"><option value="">Выберите получателя</option></select>
+                    <div class="flex-row">
+                        <input type="number" id="transferAmount" placeholder="Сумма перевода" step="0.1">
+                        <select id="transferCurrency">
+                            <option value="VI">💠 ВИ</option>
+                            <option value="EUR">€ Евро</option>
+                            <option value="RUB">💎 ₽ Рубли</option>
+                        </select>
+                    </div>
+                    <button onclick="makeTransfer()">Перевести</button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title"><span>➕ Создать аккаунт</span></div>
+                    <input type="text" id="newAccName" placeholder="Имя владельца">
+                    <select id="newAccSystem">
+                        <option value="Озикс">Карта: Озикс (Премиум)</option>
+                        <option value="МИР">Карта: МИР</option>
+                        <option value="Mastercard">Карта: Mastercard</option>
+                        <option value="Visa">Карта: Visa</option>
+                        <option value="Ваш Банк">Карта: Ваш Банк</option>
+                    </select>
+                    <div class="flex-row">
+                        <input type="number" id="newAccRub" placeholder="💎₽" value="0.5" step="0.1">
+                        <input type="number" id="newAccVi" placeholder="💠 ВИ" value="5" step="0.5">
+                        <input type="number" id="newAccEur" placeholder="€" value="25" step="1">
+                    </div>
+                    <button onclick="createAccount()">Открыть счет</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-forbes" class="tab-content">
+        <div class="single-col">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🏆 Рейтинг Форбс (Топ владельцев NEON BANK)</span>
+                    <span class="tag gold">Капитал в 💎₽ (без офшора)</span>
+                </div>
+                <div id="forbesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-deals" class="tab-content">
+        <div class="grid">
+            <div class="panel">
+                <div class="panel-title"><span>📝 Оформить договор</span><span class="tag" id="dealRatingHint">Рейтинг: 500</span></div>
+                <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
+                    Закрытие кредита даёт <strong>+40 к рейтингу</strong>. При рейтинге ≥700 ставка ниже на -3%. Просрочка свыше 24ч: штраф +10% и -35 рейтинга.
+                </p>
+                <select id="dealType">
+                    <option value="deposit">Открыть ВКЛАД (Вы получаете %)</option>
+                    <option value="credit">Взять КРЕДИТ (Вы платите %)</option>
+                </select>
+                <div class="flex-row">
+                    <input type="number" id="dealAmount" placeholder="Сумма" step="0.1">
+                    <select id="dealCurrency">
+                        <option value="VI">💠 ВИ</option>
+                        <option value="EUR">€ Евро</option>
+                        <option value="RUB">💎 ₽ Рубли</option>
+                    </select>
+                </div>
+                <input type="number" id="dealPercent" placeholder="Процент за 24 часа (например: 15)">
+                <button class="cyan-btn" onclick="createDeal()">Оформить договор</button>
+            </div>
+            <div class="panel">
+                <div class="panel-title"><span>📂 Активные вклады и кредиты</span><span class="tag" id="dealsCountBadge">0 активных</span></div>
+                <div id="dealsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-market" class="tab-content">
+        <div class="grid">
+            <div>
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>📊 Акции и Монеты (Дивиденды 24ч)</span>
+                        <button class="cyan-btn header-btn" onclick="updateAllMarkets()">🔄 Обновить</button>
+                    </div>
+                    <div id="coinsSelectorList"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title"><span>🤖 Биржевой Бот (Авто-трейдер)</span><span class="tag purple" id="botStatusTag">Выключен</span></div>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
+                        Бот сам покупает выбранную акцию, когда цена падает ниже цели, и продаёт при росте выше цели (берёт 10% от прибыли).
+                    </p>
+                    <select id="botCoinSelect">
+                        <option value="CMPX">Акции: КОМПАНИЯ X (CMPX)</option>
+                        <option value="INF">Акции: INFERNO ACTS (INF)</option>
+                        <option value="NCN">Монета: NEON-COIN (NCN)</option>
+                        <option value="CBG">Монета: CYBER-GOLD (CBG)</option>
+                        <option value="QTX">Монета: QUANTUM-X (QTX)</option>
+                        <option value="OZX">Акции: OZIX-SHARES (OZX)</option>
+                    </select>
+                    <div class="flex-row">
+                        <input type="number" id="botBuyBelow" placeholder="Купить если ≤ (ВИ)" step="0.5">
+                        <input type="number" id="botSellAbove" placeholder="Продать если ≥ (ВИ)" step="0.5">
+                    </div>
+                    <input type="number" id="botBudgetVi" placeholder="Бюджет бота в 💠 ВИ (например: 20)" step="1">
+                    <button class="purple-btn" id="botToggleBtn" onclick="toggleTradingBot()">🤖 Запустить Авто-бота</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span id="selectedCoinTitle">💼 Терминал: КОМПАНИЯ X</span>
+                    <span class="tag" id="selectedCoinPrice">12.00 💠 ВИ</span>
+                </div>
+                <div class="chart-bars" id="coinChart"></div>
+                <div style="margin-bottom: 10px; font-size: 12px;" id="selectedCoinDesc"></div>
+                <div style="margin-bottom: 12px; font-size: 13px;">
+                    В портфеле: <strong id="coinOwnedLabel" style="color: var(--neon-green);">0.00</strong>
+                </div>
+                <select id="tradeCurrency">
+                    <option value="VI">Торговать за 💠 ВИ (1 💠 ВИ = 10 €)</option>
+                    <option value="EUR">Торговать за € Евро</option>
+                    <option value="RUB">Торговать за 💎₽ Рубли (1 💎₽ = 10 💠 ВИ)</option>
+                </select>
+                <input type="number" id="coinAmountInput" placeholder="Количество акций / монет" step="0.1">
+                <div class="flex-row" id="tradeButtonsRow">
+                    <button onclick="tradeSelectedCoin('buy')">🟢 Купить</button>
+                    <button class="gold-btn" onclick="tradeSelectedCoin('sell')">🔴 Продать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-auction" class="tab-content">
+        <div class="single-col">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🔨 Аукцион редких лотов между аккаунтами</span>
+                    <button class="cyan-btn header-btn" onclick="spawnAuctionLot()">🔄 Новый лот</button>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+                    Переключайтесь между созданными аккаунтами, чтобы перебивать ставки друг друга! Нажмите «Завершить торги», чтобы выдать лот победителю.
+                </p>
+                <div id="auctionLotBox"></div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-syndicate" class="tab-content">
+        <div class="grid">
+            <div class="panel">
+                <div class="panel-title"><span>🤝 Создать Синдикат (Партнёрство)</span></div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                    Два аккаунта объединяются в корпорацию. Вносите взносы в общую казну и делите прибыль с бонусом +20% пополам (50/50)!
+                </p>
+                <input type="text" id="synNameInput" placeholder="Название синдиката">
+                <select id="synPartnerSelect"><option value="">Выберите партнёра (2-й аккаунт)</option></select>
+                <button class="purple-btn" onclick="createSyndicate()">Создать Синдикат</button>
+            </div>
+            <div class="panel">
+                <div class="panel-title"><span>🏛️ Активные Синдикаты и Казна</span></div>
+                <div id="syndicatesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-offshore" class="tab-content">
+        <div class="grid">
+            <div class="panel">
+                <div class="panel-title"><span>🕶️ Офшорная Сейф-Ячейка</span><span class="tag purple">Скрыто от налогов и Форбс</span></div>
+                <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
+                    Средства в офшоре не списываются за долги ЖКХ/кредитов и не видны в рейтинге Форбс. Комиссия за перевод в офшор: <strong>2%</strong>.
+                </p>
+                <div id="offshoreBalanceBox" style="margin-bottom: 12px;"></div>
+                <div class="flex-row">
+                    <input type="number" id="offshoreAmount" placeholder="Сумма" step="0.1">
+                    <select id="offshoreCurrency">
+                        <option value="RUB">💎₽ Рубли</option>
+                        <option value="VI">💠 ВИ</option>
+                        <option value="EUR">€ Евро</option>
+                    </select>
+                </div>
+                <div class="flex-row">
+                    <button class="purple-btn" onclick="moveOffshore(1)">📥 В Офшор</button>
+                    <button class="cyan-btn" onclick="moveOffshore(-1)">📤 Вывести на счёт</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span>🏪 Секретный Ломбард</span><span class="tag gold">Залог за 60% / Выкуп 75%</span></div>
+                <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
+                    Срочно нужны деньги? Заложите купленную технику или недвижимость за 60% цены, а потом выкупите обратно!
+                </p>
+                <div id="pawnshopList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-business" class="tab-content">
+        <div class="single-col">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🏢 Недвижимость и Бизнес (6 объектов)</span>
+                    <span class="tag gold" id="rentDiscountBadge">Скидка на жильё: 0%</span>
+                </div>
+                <div id="businessShopList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-taxes" class="tab-content">
+        <div class="grid">
+            <div class="panel">
+                <div class="panel-title"><span>⚙️ Налоги и Плата за жильё</span><span class="tag red" id="incomeTaxBadge">Налог на доход: 5%</span></div>
+                <label style="font-size: 12px; color: var(--neon-cyan);">Ежедневный имущественный налог:</label>
+                <div class="flex-row">
+                    <input type="number" id="taxAmountInput" placeholder="Сумма налога" step="0.1" value="0">
+                    <select id="taxCurrencySelect">
+                        <option value="EUR">€ Евро</option>
+                        <option value="VI">💠 ВИ</option>
+                        <option value="RUB">💎 ₽ Рубли</option>
+                    </select>
+                </div>
+                <label style="font-size: 12px; color: var(--neon-cyan);">Ежедневная плата за жильё:</label>
+                <div class="flex-row">
+                    <input type="number" id="rentAmountInput" placeholder="Сумма за жильё" step="0.1" value="0">
+                    <select id="rentCurrencySelect">
+                        <option value="EUR">€ Евро</option>
+                        <option value="VI">💠 ВИ</option>
+                        <option value="RUB">💎 ₽ Рубли</option>
+                    </select>
+                </div>
+                <button class="cyan-btn" onclick="saveBillsSettings()">Сохранить тарифы</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span>📋 Квитанции и Задолженность</span></div>
+                <div id="billsStatusBox" style="margin-bottom: 15px;"></div>
+                <div class="flex-row">
+                    <button onclick="chargeBillsNow()">💸 Оплатить 1 день</button>
+                    <button class="gold-btn" onclick="payOffBillsDebt()">🧹 Погасить долг</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-exchange" class="tab-content">
+        <div class="grid">
+            <div class="panel">
+                <div class="panel-title"><span>💱 Межвалютный Обменник</span><span class="tag gold">1💎₽ = 10💠ВИ = 100€</span></div>
+                <select id="exDirection" onchange="updateExchangePreview()">
+                    <option value="MIN_TO_EUR">⏱ Минуты ➔ € Евро (4 мин = 1 €)</option>
+                    <option value="MIN_TO_VI">⏱ Минуты ➔ 💠 ВИ (20 мин = 1 💠 ВИ)</option>
+                    <option value="MIN_TO_RUB">⏱ Минуты ➔ 💎₽ Рубли (200 мин = 1 💎₽)</option>
+                    <option value="EUR_TO_VI">€ Евро ➔ 💠 ВИ (10 € = 1 💠 ВИ)</option>
+                    <option value="VI_TO_EUR">💠 ВИ ➔ € Евро (1 💠 ВИ = 10 €)</option>
+                    <option value="VI_TO_RUB">💠 ВИ ➔ 💎₽ Рубли (10 💠 ВИ = 1 💎₽)</option>
+                    <option value="RUB_TO_VI">💎₽ Рубли ➔ 💠 ВИ (1 💎₽ = 10 💠 ВИ)</option>
+                    <option value="EUR_TO_RUB">€ Евро ➔ 💎₽ Рубли (100 € = 1 💎₽)</option>
+                    <option value="RUB_TO_EUR">💎₽ Рубли ➔ € Евро (1 💎₽ = 100 €)</option>
+                </select>
+                <input type="number" id="exAmount" placeholder="Сколько отдать?" step="0.1" oninput="updateExchangePreview()">
+                <div style="background: rgba(0, 229, 255, 0.08); padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 12px; border: 1px dashed var(--neon-cyan);">
+                    <span style="font-size: 12px; color: var(--text-muted);">Вы получите:</span>
+                    <strong id="exResultPreview" style="font-size: 18px; color: var(--neon-gold); margin-left: 6px;">0</strong>
+                </div>
+                <button class="gold-btn" onclick="executeExchange()">Выполнить обмен</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span>⏱ Валюта ➔ В минуты</span><span class="tag">1₽=5м | 1ВИ=1м | 1€=0.25м</span></div>
+                <div class="flex-row">
+                    <input type="number" id="convInput" placeholder="Сумма валюты" step="0.1" oninput="calcMinutes()">
+                    <select id="convCurrency" onchange="calcMinutes()">
+                        <option value="RUB">💎 ₽ Рубли (x5 мин)</option>
+                        <option value="VI">💠 ВИ (x1 мин)</option>
+                        <option value="EUR">€ Евро (x0.25 мин)</option>
+                    </select>
+                </div>
+                <div style="background: rgba(0,255,136,0.1); padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 12px; border: 1px dashed var(--neon-green);">
+                    <span style="font-size: 12px; color: var(--text-muted);">Результат:</span>
+                    <strong id="convResult" style="font-size: 18px; color: var(--neon-green); margin-left: 6px;">0 минут</strong>
+                </div>
+                <button class="cyan-btn" onclick="buyMinutes()">Списать и купить минуты</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-tech" class="tab-content">
+        <div class="grid">
+            <div class="panel">
+                <div class="panel-title"><span>🛸 Техника и Бонусы (8 единиц)</span></div>
+                <div id="techShopList"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title"><span>📜 История операций (Оффлайн)</span></div>
+                <div class="log-box" id="logBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        function openTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        function enterTerminal() { document.getElementById('mainMenuOverlay').classList.add('hidden'); }
+        function openMainMenu() { updateMenuStats(); document.getElementById('mainMenuOverlay').classList.remove('hidden'); }
+
+        const seasonsList = [
+            { id: "boom", name: "🚀 Кибер-Бум", desc: "Доход бизнеса и дивиденды x1.5, налог на доход -2%!", bizMult: 1.5, taxDelta: -0.02 },
+            { id: "normal", name: "⚖️ Стабильный Рынок", desc: "Стандартные ставки, налоги и доходность.", bizMult: 1.0, taxDelta: 0.0 },
+            { id: "stagnation", name: "🧊 Великая Стагнация", desc: "Доход бизнеса снижен на 30%, налог на доход +2%.", bizMult: 0.7, taxDelta: 0.02 },
+            { id: "inflation", name: "🔥 Гиперинфляция", desc: "Доход бизнеса x1.2, но налог на доход +3%.", bizMult: 1.2, taxDelta: 0.03 }
+        ];
+
+        const cardPerks = {
+            "Озикс": ["Озикс-буст: +15% к доходу с биржи", "Скидка 50% на жильё и ЖКХ", "Кэшбэк 5% в 💠 ВИ на все покупки", "Защита от инфляции: +1 💠 ВИ раз в 24ч"],
+            "МИР": ["Кэшбэк 15% на транспорт", "Бесплатное обслуживание", "+2% к вкладам", "Шанс найти 0.5 ₽ при переводах"],
+            "Mastercard": ["Доступ в бизнес-залы", "Кэшбэк 10% на технику", "Страховка до 500 €", "Скидка 5% на минуты"],
+            "Visa": ["Бонус +5% в ВИ", "Кэшбэк 12% на кафе", "Поддержка 24/7", "Бонус 20 € за каждые 5 переводов"],
+            "Ваш Банк": ["VIP-кэшбэк до 25%", "Скидка на кредит -3%", "Возврат 0.5% комиссий", "Двойные минуты по выходным"]
+        };
+
+        const techCatalog = [
+            { id: "quantum_phone", name: "📱 Квантовый Смартфон", desc: "Снижает комиссию переводов с 1% до 0.5%", price: 15, currency: "EUR", priceLabel: "15 €" },
+            { id: "chrono_watch", name: "⌚ Хроно-часы Неон", desc: "+20% бонусных минут при обмене валюты", price: 3, currency: "VI", priceLabel: "3 💠 ВИ" },
+            { id: "nano_gen", name: "🔋 Нано-Генератор", desc: "Вырабатывает +5 ⏱ минут каждые 24 часа", price: 30, currency: "EUR", priceLabel: "30 €" },
+            { id: "cyber_drone", name: "🚁 Инкассаторский Дрон", desc: "Приносит +20 €, +2 💠 ВИ и +0.3 💎₽ раз в 24ч", price: 15, currency: "MIN", priceLabel: "15 мин." },
+            { id: "ai_server", name: "🖥️ Банковский ИИ-Сервер", desc: "+3% к вкладам и -2% по кредитам", price: 1.5, currency: "RUB", priceLabel: "1.5 💎₽" },
+            { id: "ozix_tank", name: "🛡️ Кибер-Танк «Озикс»", desc: "Снижает налог на доход с 5% до 2% + доход 5 💠 ВИ/сут", price: 12, currency: "VI", priceLabel: "12 💠 ВИ" },
+            { id: "neon_supercar", name: "🏎️ Неоновый Гиперкар", desc: "0% комиссии и доход +50 € и +0.8 💎₽ раз в 24ч", price: 3, currency: "RUB", priceLabel: "3 💎₽" },
+            { id: "orbital_sat", name: "🛰️ Орбитальный Спутник", desc: "Приносит +2 💎₽ и +10 💠 ВИ каждые 24 часа", price: 6, currency: "RUB", priceLabel: "6 💎₽" }
+        ];
+
+        const businessCatalog = [
+            { id: "neon_studio", name: "🏠 Неоновая Студия (Жильё)", desc: "Своё жильё: снижает плату за жильё на 50%", price: 10, currency: "VI", priceLabel: "10 💠 ВИ", rentCut: 0.5, rub24: 0, vi24: 0, eur24: 0 },
+            { id: "ozix_penthouse", name: "🏙️ Пентхаус «Озикс» (Элитное жильё)", desc: "Полностью убирает плату за жильё (-100%) и приносит +3 💠 ВИ/сут", price: 3, currency: "RUB", priceLabel: "3 💎₽", rentCut: 1.0, rub24: 0, vi24: 3, eur24: 0 },
+            { id: "cyber_cafe", name: "☕ Кибер-Кафе (Бизнес)", desc: "Пассивный доход: +6 💠 ВИ и +30 € каждые 24 часа", price: 25, currency: "VI", priceLabel: "25 💠 ВИ", rentCut: 0, rub24: 0, vi24: 6, eur24: 30 },
+            { id: "crypto_factory", name: "🏭 Крипто-Завод (Бизнес)", desc: "Пассивный доход: +2 💎₽ и +15 💠 ВИ каждые 24 часа", price: 8, currency: "RUB", priceLabel: "8 💎₽", rentCut: 0, rub24: 2, vi24: 15, eur24: 0 },
+            { id: "cmpx_branch", name: "🏦 Филиал «Компании X» (Бизнес)", desc: "Пассивный доход: +6 💎₽ и +40 💠 ВИ каждые 24 часа", price: 20, currency: "RUB", priceLabel: "20 💎₽", rentCut: 0, rub24: 6, vi24: 40, eur24: 0 },
+            { id: "neon_megapolis", name: "🌆 Неоновый Мегаполис (Империя)", desc: "Пассивный доход: +18 💎₽ и +100 💠 ВИ каждые 24 часа", price: 50, currency: "RUB", priceLabel: "50 💎₽", rentCut: 0, rub24: 18, vi24: 100, eur24: 0 }
+        ];
+
+        const auctionTemplates = [
+            { title: "📦 Пакет 15 акций КОМПАНИЯ X", desc: "Мгновенно зачисляет 15 акций CMPX в портфель победителя.", startBid: 15, rewardType: "stock_CMPX", rewardVal: 15 },
+            { title: "🔥 Конфискат: 25 акций INFERNO ACTS", desc: "Мгновенно зачисляет 25 акций INF в портфель победителя.", startBid: 10, rewardType: "stock_INF", rewardVal: 25 },
+            { title: "💎 Слиток Редкого Рубля (5 💎₽)", desc: "Чистый слиток на 5 редких рублей прямо на баланс!", startBid: 35, rewardType: "rub", rewardVal: 5 },
+            { title: "⏳ Хроно-Капсула (150 минут)", desc: "Добавляет 150 бонусных минут победителю торгов.", startBid: 12, rewardType: "min", rewardVal: 150 },
+            { title: "⭐ Сертификат Репутации (+150 рейтинга)", desc: "Повышает кредитный рейтинг победителя на +150 пунктов!", startBid: 8, rewardType: "score", rewardVal: 150 }
+        ];
+        function getDefaultMarkets() {
+            return {
+                CMPX: { id: "CMPX", name: "КОМПАНИЯ X (CMPX)", rate: 120.0, min: 15.0, max: 5000.0, divVi: 1.5, history: [90.0, 105.0, 110.0, 118.0, 115.0, 122.0, 120.0], desc: "🏛️ Акции создателей банка. Дивиденды: 1.5 💠 ВИ/сут. Потолок: 500 💠 ВИ." },
+                INF: { id: "INF", name: "INFERNO ACTS (INF)", rate: 45.0, min: 2.0, max: 5000.0, divVi: 0.8, history: [20.0, 38.0, 25.0, 52.0, 30.0, 48.0, 45.0], desc: "🔥 Огненные акции. Дивиденды: 0.8 💠 ВИ/сут. Потолок: 500 💠 ВИ." },
+                NCN: { id: "NCN", name: "NEON-COIN (NCN)", rate: 25.0, min: 1.0, max: 5000.0, divVi: 0.4, history: [18.0, 22.0, 26.0, 21.0, 28.0, 24.0, 25.0], desc: "⚡ Базовая монета. Дивиденды: 0.4 💠 ВИ/сут. Потолок: 500 💠 ВИ." },
+                CBG: { id: "CBG", name: "CYBER-GOLD (CBG)", rate: 150.0, min: 20.0, max: 5000.0, divVi: 1.0, history: [130.0, 138.0, 145.0, 140.0, 152.0, 148.0, 150.0], desc: "👑 Цифровое золото. Дивиденды: 1.0 💠 ВИ/сут. Потолок: 500 💠 ВИ." },
+                QTX: { id: "QTX", name: "QUANTUM-X (QTX)", rate: 60.0, min: 5.0, max: 5000.0, divVi: 0.5, history: [40.0, 65.0, 45.0, 75.0, 50.0, 62.0, 60.0], desc: "💠 Квантовый токен. Дивиденды: 0.5 💠 ВИ/сут. Потолок: 500 💠 ВИ." },
+                OZX: { id: "OZX", name: "OZIX-SHARES (OZX)", rate: 180.0, min: 25.0, max: 5000.0, divVi: 1.2, history: [140.0, 160.0, 175.0, 165.0, 190.0, 178.0, 180.0], desc: "💎 Акции сети Озикс. Дивиденды: 1.2 💠 ВИ/сут. Потолок: 500 💠 ВИ." }
+            };
+        }
+
+        let state = {
+            accounts: new Array(),
+            activeId: null,
+            logs: new Array(),
+            selectedCoin: "CMPX",
+            seasonIndex: 1,
+            currentNews: "Рынок стабилен. Нажмите «Новость» или ждите свежих событий.",
+            taxHolidayUntil: 0,
+            auction: null,
+            syndicates: new Array(),
+            markets: getDefaultMarkets()
+        };
+
+        function getCurrentSeason() { return seasonsList[state.seasonIndex || 0] || seasonsList[1]; }
+
+        function cycleSeason() {
+            state.seasonIndex = ((state.seasonIndex || 0) + 1) % seasonsList.length;
+            const s = getCurrentSeason();
+            state.currentNews = `Смена эпохи! Наступила фаза «${s.name}»: ${s.desc}`;
+            addLog(`[ЭПОХА] ${state.currentNews}`);
+            saveState();
+            renderAll();
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('neonBankData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = Object.assign(state, parsed);
+                const defM = getDefaultMarkets();
+                if (!state.markets) state.markets = defM;
+                else {
+                    delete state.markets.SCM;
+                    state.markets = Object.assign(defM, state.markets);
+                    Object.keys(defM).forEach(k => {
+                        state.markets[k].max = 5000.0;
+                        state.markets[k].divVi = defM[k].divVi;
+                        delete state.markets[k].dead;
+                    });
+                }
+                if (!state.selectedCoin || !state.markets[state.selectedCoin]) state.selectedCoin = "CMPX";
+                if (!state.syndicates) state.syndicates = new Array();
+                if (!state.auction) spawnAuctionLot(true);
+                processOfflineTime();
+            } else {
+                spawnAuctionLot(true);
+            }
+            renderAll();
+        }
+
+        function saveState() { localStorage.setItem('neonBankData', JSON.stringify(state)); }
+
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "neon_bank_v14_save.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            addLog("Создана резервная копия прогресса v14.");
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const loaded = JSON.parse(e.target.result);
+                    if (!loaded || !Array.isArray(loaded.accounts)) throw new Error();
+                    state = Object.assign(state, loaded);
+                    state.markets = Object.assign(getDefaultMarkets(), state.markets || {});
+                    if (!state.syndicates) state.syndicates = new Array();
+                    if (!state.auction) spawnAuctionLot(true);
+                    processOfflineTime();
+                    saveState();
+                    renderAll();
+                    alert("Сохранение успешно загружено!");
+                } catch (err) {
+                    alert("Ошибка чтения файла сохранения.");
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+        function triggerRandomNews() {
+            const events = [
+                {
+                    text: "📉 КРИЗИС В СЕКТОРЕ ОЗИКС: Акции OZIX-SHARES (OZX) упали на -30%!",
+                    run: () => { const m = state.markets.OZX; m.rate = Math.max(m.min, +(m.rate * 0.70).toFixed(2)); m.history.push(m.rate); if (m.history.length > 12) m.history.shift(); }
+                },
+                {
+                    text: "🏛️ БУМ КОМПАНИИ X: Создатели банка объявили рекордную прибыль — CMPX +35%!",
+                    run: () => { const m = state.markets.CMPX; m.rate = Math.min(m.max, +(m.rate * 1.35).toFixed(2)); m.history.push(m.rate); if (m.history.length > 12) m.history.shift(); }
+                },
+                {
+                    text: "🔥 ОГНЕННЫЙ ВЫБРОС INFERNO: Акции INFERNO ACTS (INF) взлетели на +45%!",
+                    run: () => { const m = state.markets.INF; m.rate = Math.min(m.max, +(m.rate * 1.45).toFixed(2)); m.history.push(m.rate); if (m.history.length > 12) m.history.shift(); }
+                },
+                {
+                    text: "🎉 НАЛОГОВЫЕ КАНИКУЛЫ НА 24 ЧАСА: Налог на доход снижен до 0% на сутки!",
+                    run: () => { state.taxHolidayUntil = Date.now() + DAY_MS; }
+                },
+                {
+                    text: "👑 ЗОЛОТАЯ ЛИХОРАДКА: CYBER-GOLD и NEON-COIN выросли на +25%!",
+                    run: () => { ['CBG', 'NCN'].forEach(id => { const m = state.markets[id]; m.rate = Math.min(m.max, +(m.rate * 1.25).toFixed(2)); m.history.push(m.rate); if (m.history.length > 12) m.history.shift(); }); }
+                },
+                {
+                    text: "⚠️ ХАКЕРСКАЯ АТАКА НА БИРЖУ: Все котировки просели на -15%!",
+                    run: () => { Object.values(state.markets).forEach(m => { m.rate = Math.max(m.min, +(m.rate * 0.85).toFixed(2)); m.history.push(m.rate); if (m.history.length > 12) m.history.shift(); }); }
+                }
+            ];
+            const ev = events[Math.floor(Math.random() * events.length)];
+            ev.run();
+            state.currentNews = ev.text;
+            addLog(`[НОВОСТЬ ДНЯ] ${ev.text}`);
+            saveState();
+            renderAll();
+        }
+
+        setInterval(triggerRandomNews, 50000);
+
+        function hasTech(acc, techId) { return acc && acc.tech && acc.tech.includes(techId); }
+        function hasBiz(acc, bizId) { return acc && acc.biz && acc.biz.includes(bizId); }
+        function isVipActive(acc) { return acc && (acc.vipUntil || 0) > Date.now(); }
+        function isTaxHolidayActive() { return (state.taxHolidayUntil || 0) > Date.now(); }
+
+        function getIncomeTaxRate(acc) {
+            if (isTaxHolidayActive()) return 0.0;
+            const season = getCurrentSeason();
+            let base = hasTech(acc, 'ozix_tank') ? 0.02 : 0.05;
+            return Math.max(0, +(base + season.taxDelta).toFixed(3));
+        }
+
+        function applyIncomeTax(acc, profitAmount) {
+            if (profitAmount <= 0) return 0;
+            return +(profitAmount * getIncomeTaxRate(acc)).toFixed(2);
+        }
+
+        function getRentMultiplier(acc) {
+            if (!acc) return 1.0;
+            if (hasBiz(acc, 'ozix_penthouse')) return 0.0;
+            let mult = 1.0;
+            if (hasBiz(acc, 'neon_studio')) mult *= 0.5;
+            if (acc.system === 'Озикс') mult *= 0.5;
+            return mult;
+        }
+
+        function getStatusTitle(netWorthRub) {
+            if (netWorthRub >= 500) return "👑 Властелин Империи";
+            if (netWorthRub >= 100) return "💎 Олигарх Озикс";
+            if (netWorthRub >= 25) return "🏙️ Магнат Неона";
+            if (netWorthRub >= 5) return "📈 Опытный Трейдер";
+            return "🌱 Новичок";
+        }
+
+        function calcAccountNetWorthRub(acc) {
+            let totalRub = (acc.rub || 0) + ((acc.vi || 0) / 10) + ((acc.eur || 0) / 100);
+            if (acc.portfolio) {
+                Object.entries(acc.portfolio).forEach(([cId, qty]) => {
+                    const coin = state.markets[cId];
+                    if (coin && qty > 0) totalRub += (qty * coin.rate) / 100;
+                });
+            }
+            if (acc.biz) {
+                acc.biz.forEach(bId => {
+                    const item = businessCatalog.find(x => x.id === bId);
+                    if (item) {
+                        if (item.currency === 'RUB') totalRub += item.price;
+                        else if (item.currency === 'VI') totalRub += item.price / 10;
+                        else totalRub += item.price / 100;
+                    }
+                });
+            }
+            return totalRub;
+        }
+
+        function ensureBillsStruct(acc) {
+            if (!acc.bills) {
+                acc.bills = { taxAmount: 0, taxCurr: "EUR", rentAmount: 0, rentCurr: "EUR", debtEur: 0, debtVi: 0, debtRub: 0, lastBillTime: Date.now() };
+            }
+            if (acc.bills.debtVi === undefined) acc.bills.debtVi = 0;
+            if (!acc.offshore) acc.offshore = { rub: 0, vi: 0, eur: 0 };
+            if (!acc.pawned) acc.pawned = new Array();
+            if (acc.creditScore === undefined) acc.creditScore = 500;
+        }
+
+        function deductOrAddDebt(acc, curr, totalAmount) {
+            const b = acc.bills;
+            if (curr === "EUR") {
+                if (acc.eur >= totalAmount) acc.eur -= totalAmount;
+                else { b.debtEur += (totalAmount - acc.eur); acc.eur = 0; }
+            } else if (curr === "VI") {
+                if ((acc.vi || 0) >= totalAmount) acc.vi -= totalAmount;
+                else { b.debtVi += (totalAmount - (acc.vi || 0)); acc.vi = 0; }
+            } else {
+                if (acc.rub >= totalAmount) acc.rub -= totalAmount;
+                else { b.debtRub += (totalAmount - acc.rub); acc.rub = 0; }
+            }
+        }
+
+        function applySingleDayBills(acc, daysCount) {
+            ensureBillsStruct(acc);
+            const b = acc.bills;
+            const totalTax = (b.taxAmount || 0) * daysCount;
+            const totalRent = (b.rentAmount || 0) * daysCount * getRentMultiplier(acc);
+            if (totalTax > 0) deductOrAddDebt(acc, b.taxCurr, totalTax);
+            if (totalRent > 0) deductOrAddDebt(acc, b.rentCurr, totalRent);
+            if (totalTax > 0 || totalRent > 0) {
+                addLog(`[НАЛОГИ/ЖКХ] ${acc.name}: списано за ${daysCount} дн. (Налог: ${totalTax.toFixed(2)} ${b.taxCurr}, Жильё: ${totalRent.toFixed(2)} ${b.rentCurr})`);
+            }
+        }
+        function processOfflineTime() {
+            const now = Date.now();
+            let updated = false;
+            const season = getCurrentSeason();
+
+            state.accounts.forEach(acc => {
+                if (!acc.tech) acc.tech = new Array();
+                if (!acc.biz) acc.biz = new Array();
+                if (!acc.portfolio) acc.portfolio = { CMPX: 0, INF: 0, NCN: 0, CBG: 0, QTX: 0, OZX: 0 };
+                if (acc.vi === undefined) acc.vi = 0;
+                ensureBillsStruct(acc);
+
+                const vip = isVipActive(acc);
+
+                acc.deals.forEach(deal => {
+                    if (!deal.lastUpdate) { deal.lastUpdate = now; updated = true; return; }
+                    const days = Math.floor((now - deal.lastUpdate) / DAY_MS);
+                    if (days >= 1) {
+                        const old = deal.amount;
+                        for (let i = 0; i < days; i++) {
+                            let gain = deal.amount * (deal.percent / 100);
+                            if (deal.type === 'deposit') gain -= applyIncomeTax(acc, gain);
+                            else {
+                                gain += deal.amount * 0.10;
+                                acc.creditScore = Math.max(100, acc.creditScore - 35);
+                            }
+                            deal.amount += gain;
+                        }
+                        deal.lastUpdate += days * DAY_MS;
+                        addLog(deal.type === 'credit'
+                            ? `⚠️ [ПРОСРОЧКА] ${acc.name}: штраф по кредиту, рейтинг ${acc.creditScore}`
+                            : `[ВКЛАД-24Ч] ${acc.name}: +${(deal.amount - old).toFixed(2)} ${deal.currency}`);
+                        updated = true;
+                    }
+                });
+
+                if (!acc.lastTechIncome) { acc.lastTechIncome = now; updated = true; }
+                else {
+                    const days = Math.floor((now - acc.lastTechIncome) / DAY_MS);
+                    if (days >= 1) {
+                        let addRub = (hasTech(acc, 'cyber_drone') ? 0.3 : 0) + (hasTech(acc, 'neon_supercar') ? 0.8 : 0) + (hasTech(acc, 'orbital_sat') ? 2.0 : 0);
+                        let addVi = (hasTech(acc, 'cyber_drone') ? 2 : 0) + (hasTech(acc, 'ozix_tank') ? 5 : 0) + (hasTech(acc, 'orbital_sat') ? 10 : 0) + (acc.system === "Озикс" ? 1 : 0);
+                        let addEur = (hasTech(acc, 'cyber_drone') ? 20 : 0) + (hasTech(acc, 'neon_supercar') ? 50 : 0);
+                        let addMin = hasTech(acc, 'nano_gen') ? 5 : 0;
+
+                        const bizMult = season.bizMult * (vip ? 2.0 : 1.0);
+                        acc.biz.forEach(bId => {
+                            const bItem = businessCatalog.find(x => x.id === bId);
+                            if (bItem) {
+                                addRub += bItem.rub24 * bizMult;
+                                addVi += bItem.vi24 * bizMult;
+                                addEur += bItem.eur24 * bizMult;
+                            }
+                        });
+
+                        let divVi = 0;
+                        Object.entries(acc.portfolio).forEach(([cId, qty]) => {
+                            const m = state.markets[cId];
+                            if (qty > 0 && m && m.divVi) divVi += qty * m.divVi;
+                        });
+                        divVi *= season.bizMult * (vip ? 1.5 : 1.0);
+                        addVi += divVi;
+
+                        if (addRub > 0 || addVi > 0 || addEur > 0 || addMin > 0) {
+                            const taxMult = 1 - getIncomeTaxRate(acc);
+                            acc.rub += +(addRub * days * taxMult).toFixed(2);
+                            acc.vi += +(addVi * days * taxMult).toFixed(2);
+                            acc.eur += +(addEur * days * taxMult).toFixed(2);
+                            acc.minutes = (acc.minutes || 0) + (addMin * days);
+                            addLog(`[ДОХОД-24Ч] ${acc.name}: начислено за ${days} дн. (дивиденды: +${(divVi * days * taxMult).toFixed(2)} 💠 ВИ)`);
+                        }
+                        acc.lastTechIncome += days * DAY_MS;
+                        updated = true;
+                    }
+                }
+
+                const billDays = Math.floor((now - acc.bills.lastBillTime) / DAY_MS);
+                if (billDays >= 1) {
+                    const b = acc.bills;
+                    if (b.debtEur > 0 || b.debtVi > 0 || b.debtRub > 0) {
+                        b.debtEur = +(b.debtEur * Math.pow(1.10, billDays)).toFixed(2);
+                        b.debtVi = +(b.debtVi * Math.pow(1.10, billDays)).toFixed(2);
+                        b.debtRub = +(b.debtRub * Math.pow(1.10, billDays)).toFixed(2);
+                        acc.creditScore = Math.max(100, acc.creditScore - 25 * billDays);
+                        addLog(`🚨 [ШТРАФ ЖКХ/ФНС] ${acc.name}: долг вырос на 10%/сут, рейтинг: ${acc.creditScore}`);
+                    }
+                    applySingleDayBills(acc, billDays);
+                    acc.bills.lastBillTime += billDays * DAY_MS;
+                    updated = true;
+                }
+            });
+            if (updated) saveState();
+        }
+
+        function addLog(text) {
+            const now = new Date();
+            const dStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+            const tStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            state.logs.unshift(`[${dStr} ${tStr}] ${text}`);
+            if (state.logs.length > 85) state.logs.pop();
+            saveState();
+            renderLogs();
+        }
+
+        function createAccount() {
+            const name = document.getElementById('newAccName').value.trim();
+            const system = document.getElementById('newAccSystem').value;
+            const rub = parseFloat(document.getElementById('newAccRub').value) || 0;
+            const vi = parseFloat(document.getElementById('newAccVi').value) || 0;
+            const eur = parseFloat(document.getElementById('newAccEur').value) || 0;
+            if (!name) return alert("Введите имя владельца!");
+
+            const perksList = cardPerks[system];
+            const randomPerk = perksList[Math.floor(Math.random() * perksList.length)];
+            const newAcc = {
+                id: Date.now().toString(), name, system, perk: randomPerk,
+                rub, vi, eur, minutes: 0, creditScore: 500, vipUntil: 0,
+                portfolio: { CMPX: 0, INF: 0, NCN: 0, CBG: 0, QTX: 0, OZX: 0 },
+                deals: new Array(), tech: new Array(), biz: new Array(), pawned: new Array(),
+                offshore: { rub: 0, vi: 0, eur: 0 }, lastTechIncome: Date.now(),
+                bills: { taxAmount: 0, taxCurr: "EUR", rentAmount: 0, rentCurr: "EUR", debtEur: 0, debtVi: 0, debtRub: 0, lastBillTime: Date.now() }
+            };
+            state.accounts.push(newAcc);
+            state.activeId = newAcc.id;
+            document.getElementById('newAccName').value = '';
+            addLog(`Создан аккаунт "${name}" (${system}).`);
+            saveState();
+            renderAll();
+        }
+
+        function switchAccount() { state.activeId = document.getElementById('activeAccountSelect').value; saveState(); renderAll(); }
+        function getActiveAccount() { return state.accounts.find(a => a.id === state.activeId); }
+
+        function adjustBalance(mult) {
+            const acc = getActiveAccount();
+            if (!acc) return;
+            const amount = parseFloat(document.getElementById('manualAmount').value);
+            const curr = document.getElementById('manualCurrency').value;
+            if (isNaN(amount) || amount <= 0) return alert("Введите сумму!");
+            if (curr === 'RUB') acc.rub = Math.max(0, acc.rub + amount * mult);
+            else if (curr === 'VI') acc.vi = Math.max(0, (acc.vi || 0) + amount * mult);
+            else acc.eur = Math.max(0, acc.eur + amount * mult);
+            addLog(`${acc.name}: ${mult > 0 ? 'Пополнение' : 'Списание'} ${amount} ${curr}`);
+            document.getElementById('manualAmount').value = '';
+            saveState();
+            renderAll();
+        }
+
+        function toggleVipSubscription() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if ((acc.vi || 0) < 5) return alert("Для активации/продления VIP нужно 5 💠 ВИ!");
+            acc.vi -= 5;
+            const baseTime = Math.max(Date.now(), acc.vipUntil || 0);
+            acc.vipUntil = baseTime + DAY_MS;
+            addLog(`👑 [VIP] ${acc.name} активировал/продлил VIP-подписку на 24 часа за 5 💠 ВИ!`);
+            saveState();
+            renderAll();
+        }
+        function spawnAuctionLot(silent) {
+            const tpl = auctionTemplates[Math.floor(Math.random() * auctionTemplates.length)];
+            state.auction = {
+                title: tpl.title, desc: tpl.desc, currentBid: tpl.startBid,
+                leaderId: null, leaderName: "Нет ставок",
+                rewardType: tpl.rewardType, rewardVal: tpl.rewardVal
+            };
+            if (!silent) { addLog(`🔨 [АУКЦИОН] Выставлен лот: ${tpl.title} (старт: ${tpl.startBid} 💠 ВИ)`); saveState(); renderAll(); }
+        }
+
+        function placeAuctionBid() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            const lot = state.auction;
+            if (!lot) return spawnAuctionLot();
+            const step = Math.max(2, Math.round(lot.currentBid * 0.15));
+            const nextBid = lot.leaderId ? (lot.currentBid + step) : lot.currentBid;
+            if ((acc.vi || 0) < nextBid) return alert(`Нужно ${nextBid} 💠 ВИ!`);
+
+            if (lot.leaderId) {
+                const prev = state.accounts.find(a => a.id === lot.leaderId);
+                if (prev) prev.vi = (prev.vi || 0) + lot.currentBid;
+            }
+            acc.vi -= nextBid;
+            lot.currentBid = nextBid;
+            lot.leaderId = acc.id;
+            lot.leaderName = acc.name;
+            addLog(`🔨 [СТАВКА] ${acc.name}: "${lot.title}" ➔ ${nextBid} 💠 ВИ!`);
+            saveState(); renderAll();
+        }
+
+        function finishAuctionLot() {
+            const lot = state.auction;
+            if (!lot || !lot.leaderId) return alert("Ставок ещё нет!");
+            const winner = state.accounts.find(a => a.id === lot.leaderId);
+            if (winner) {
+                if (!winner.portfolio) winner.portfolio = { CMPX: 0, INF: 0, NCN: 0, CBG: 0, QTX: 0, OZX: 0 };
+                if (lot.rewardType === "stock_CMPX") winner.portfolio.CMPX += lot.rewardVal;
+                else if (lot.rewardType === "stock_INF") winner.portfolio.INF += lot.rewardVal;
+                else if (lot.rewardType === "rub") winner.rub += lot.rewardVal;
+                else if (lot.rewardType === "min") winner.minutes = (winner.minutes || 0) + lot.rewardVal;
+                else if (lot.rewardType === "score") winner.creditScore = Math.min(1000, (winner.creditScore || 500) + lot.rewardVal);
+                addLog(`🏆 [АУКЦИОН] ${winner.name} выиграл "${lot.title}" за ${lot.currentBid} 💠 ВИ!`);
+            }
+            spawnAuctionLot(true); saveState(); renderAll();
+        }
+
+        function createSyndicate() {
+            const acc = getActiveAccount();
+            const partnerId = document.getElementById('synPartnerSelect').value;
+            const sName = document.getElementById('synNameInput').value.trim();
+            if (!acc || !partnerId || !sName) return alert("Заполните название и выберите партнёра!");
+            const partner = state.accounts.find(a => a.id === partnerId);
+            state.syndicates.push({ id: Date.now().toString(), name: sName, ownerId: acc.id, ownerName: acc.name, partnerId: partner.id, partnerName: partner.name, treasuryVi: 0 });
+            document.getElementById('synNameInput').value = '';
+            addLog(`🤝 [СИНДИКАТ] Создан союз "${sName}" (${acc.name} + ${partner.name})!`);
+            saveState(); renderAll();
+        }
+
+        function contributeSyndicate(synId) {
+            const acc = getActiveAccount();
+            const syn = state.syndicates.find(s => s.id === synId);
+            if (!acc || !syn) return;
+            if ((acc.vi || 0) < 10) return alert("Нужно 10 💠 ВИ!");
+            acc.vi -= 10; syn.treasuryVi += 10;
+            addLog(`🤝 [КАЗНА] ${acc.name} внёс 10 💠 ВИ в "${syn.name}"`);
+            saveState(); renderAll();
+        }
+
+        function payoutSyndicate(synId) {
+            const syn = state.syndicates.find(s => s.id === synId);
+            if (!syn || syn.treasuryVi <= 0) return alert("Казна пуста!");
+            const half = +((syn.treasuryVi * 1.20) / 2).toFixed(2);
+            const a1 = state.accounts.find(a => a.id === syn.ownerId);
+            const a2 = state.accounts.find(a => a.id === syn.partnerId);
+            if (a1) a1.vi = (a1.vi || 0) + half;
+            if (a2) a2.vi = (a2.vi || 0) + half;
+            addLog(`💰 [СИНДИКАТ] "${syn.name}" выплатил по ${half} 💠 ВИ каждому партнёру!`);
+            syn.treasuryVi = 0; saveState(); renderAll();
+        }
+
+        function moveOffshore(dir) {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            ensureBillsStruct(acc);
+            const val = parseFloat(document.getElementById('offshoreAmount').value);
+            const curr = document.getElementById('offshoreCurrency').value;
+            if (isNaN(val) || val <= 0) return alert("Введите сумму!");
+            const key = curr.toLowerCase();
+            if (dir === 1) {
+                if ((acc[key] || 0) < val) return alert(`Мало ${curr}!`);
+                const net = +(val * 0.98).toFixed(2);
+                acc[key] -= val; acc.offshore[key] += net;
+                addLog(`🕶️ [ОФШОР] ${acc.name} спрятал ${net} ${curr}.`);
+            } else {
+                if ((acc.offshore[key] || 0) < val) return alert(`В офшоре мало ${curr}!`);
+                acc.offshore[key] -= val; acc[key] = (acc[key] || 0) + val;
+                addLog(`📤 [ОФШОР] ${acc.name} вывел ${val} ${curr}.`);
+            }
+            document.getElementById('offshoreAmount').value = '';
+            saveState(); renderAll();
+        }
+
+        function pawnItem(kind, itemId) {
+            const acc = getActiveAccount();
+            if (!acc) return;
+            ensureBillsStruct(acc);
+            const item = (kind === 'tech' ? techCatalog : businessCatalog).find(x => x.id === itemId);
+            if (!item || item.currency === 'MIN') return alert("Нельзя сдать в ломбард!");
+            if (kind === 'tech') acc.tech = acc.tech.filter(id => id !== itemId);
+            else acc.biz = acc.biz.filter(id => id !== itemId);
+            const loan = +(item.price * 0.60).toFixed(2);
+            const key = item.currency.toLowerCase();
+            acc[key] = (acc[key] || 0) + loan;
+            acc.pawned.push({ kind, itemId, name: item.name, currency: item.currency, redeemPrice: +(item.price * 0.75).toFixed(2) });
+            addLog(`🏪 [ЛОМБАР] ${acc.name} заложил "${item.name}" за ${loan} ${item.currency}`);
+            saveState(); renderAll();
+        }
+
+        function redeemPawnItem(idx) {
+            const acc = getActiveAccount();
+            if (!acc || !acc.pawned[idx]) return;
+            const p = acc.pawned[idx];
+            const key = p.currency.toLowerCase();
+            if ((acc[key] || 0) < p.redeemPrice) return alert(`Нужно ${p.redeemPrice} ${p.currency}!`);
+            acc[key] -= p.redeemPrice;
+            if (p.kind === 'tech') acc.tech.push(p.itemId); else acc.biz.push(p.itemId);
+            addLog(`🏪 [ЛОМБАР] ${acc.name} выкупил "${p.name}".`);
+            acc.pawned.splice(idx, 1); saveState(); renderAll();
+        }
+
+        function saveBillsSettings() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            ensureBillsStruct(acc);
+            acc.bills.taxAmount = Math.max(0, parseFloat(document.getElementById('taxAmountInput').value) || 0);
+            acc.bills.taxCurr = document.getElementById('taxCurrencySelect').value;
+            acc.bills.rentAmount = Math.max(0, parseFloat(document.getElementById('rentAmountInput').value) || 0);
+            acc.bills.rentCurr = document.getElementById('rentCurrencySelect').value;
+            addLog(`${acc.name}: Тарифы налогов и жилья сохранены.`);
+            saveState(); renderAll();
+        }
+
+        function chargeBillsNow() { const acc = getActiveAccount(); if (!acc) return; applySingleDayBills(acc, 1); saveState(); renderAll(); }
+
+        function payOffBillsDebt() {
+            const acc = getActiveAccount();
+            if (!acc) return;
+            ensureBillsStruct(acc);
+            const b = acc.bills;
+            if (b.debtEur <= 0 && b.debtVi <= 0 && b.debtRub <= 0) return alert("Долгов нет!");
+            if (acc.eur < b.debtEur || (acc.vi || 0) < b.debtVi || acc.rub < b.debtRub) return alert("Недостаточно средств на счёте!");
+            acc.eur -= b.debtEur; acc.vi = (acc.vi || 0) - b.debtVi; acc.rub -= b.debtRub;
+            b.debtEur = 0; b.debtVi = 0; b.debtRub = 0;
+            addLog(`${acc.name}: Погашен весь долг ЖКХ/ФНС.`);
+            saveState(); renderAll();
+        }
+        function selectCoin(coinId) {
+            state.selectedCoin = coinId;
+            renderAll();
+        }
+
+        function toggleTradingBot() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if (!acc.bot) acc.bot = { active: false, coinId: "CMPX", buyBelow: 10, sellAbove: 20, budgetVi: 0 };
+
+            if (acc.bot.active) {
+                acc.vi = (acc.vi || 0) + (acc.bot.budgetVi || 0);
+                addLog(`🤖 [БОТ ОСТАНОВЛЕН] ${acc.name}: возвращено ${acc.bot.budgetVi.toFixed(2)} 💠 ВИ из бюджета бота.`);
+                acc.bot.budgetVi = 0;
+                acc.bot.active = false;
+            } else {
+                const coinId = document.getElementById('botCoinSelect').value;
+                const buyBelow = parseFloat(document.getElementById('botBuyBelow').value);
+                const sellAbove = parseFloat(document.getElementById('botSellAbove').value);
+                const budgetVi = parseFloat(document.getElementById('botBudgetVi').value);
+
+                if (isNaN(buyBelow) || isNaN(sellAbove) || buyBelow <= 0 || sellAbove <= buyBelow) {
+                    return alert("Укажите корректные цели: цена продажи должна быть выше цены покупки!");
+                }
+                if (isNaN(budgetVi) || budgetVi <= 0) return alert("Укажите бюджет бота в 💠 ВИ!");
+                if ((acc.vi || 0) < budgetVi) return alert("Недостаточно 💠 ВИ на балансе для бюджета бота!");
+
+                acc.vi -= budgetVi;
+                acc.bot = { active: true, coinId, buyBelow, sellAbove, budgetVi };
+                addLog(`🤖 [БОТ ЗАПУЩЕН] ${acc.name}: следит за ${coinId} (купить ≤ ${buyBelow} ВИ, продать ≥ ${sellAbove} ВИ, бюджет ${budgetVi} ВИ).`);
+            }
+            saveState();
+            renderAll();
+        }
+
+        function runTradingBots() {
+            state.accounts.forEach(acc => {
+                if (!acc.bot || !acc.bot.active) return;
+                if (!acc.portfolio) acc.portfolio = { CMPX: 0, INF: 0, NCN: 0, CBG: 0, QTX: 0, OZX: 0 };
+                const coin = state.markets[acc.bot.coinId];
+                if (!coin) return;
+
+                const priceVi = coin.rate / 10;
+                if (priceVi <= acc.bot.buyBelow && acc.bot.budgetVi >= priceVi) {
+                    const qty = +(acc.bot.budgetVi / priceVi).toFixed(2);
+                    if (qty > 0) {
+                        acc.bot.budgetVi = 0;
+                        acc.portfolio[coin.id] = (acc.portfolio[coin.id] || 0) + qty;
+                        addLog(`🤖 [АВТО-ПОКУПКА] Бот ${acc.name} купил ${qty} ${coin.id} по ${priceVi.toFixed(2)} 💠 ВИ!`);
+                    }
+                } else if (priceVi >= acc.bot.sellAbove && (acc.portfolio[coin.id] || 0) > 0) {
+                    const qty = acc.portfolio[coin.id];
+                    acc.portfolio[coin.id] = 0;
+                    const grossVi = qty * priceVi;
+                    const botFee = grossVi * 0.10;
+                    const afterBot = grossVi - botFee;
+                    const tax = applyIncomeTax(acc, afterBot);
+                    const netVi = +(afterBot - tax).toFixed(2);
+                    acc.bot.budgetVi = +(acc.bot.budgetVi + netVi).toFixed(2);
+                    addLog(`🤖 [АВТО-ПРОДАЖА] Бот ${acc.name} продал ${qty} ${coin.id} по ${priceVi.toFixed(2)} 💠 ВИ! В бюджет зачислено ${netVi} 💠 ВИ.`);
+                }
+            });
+        }
+
+        function updateAllMarkets() {
+            Object.values(state.markets).forEach(coin => {
+                const heightRatio = coin.rate / coin.max;
+                const growChance = Math.max(0.12, 0.65 - heightRatio * 0.52);
+                const isGrowing = Math.random() < growChance;
+
+                let stepMult = (coin.id === 'INF' || coin.id === 'QTX') ? 0.08 : 0.05;
+                let step = (coin.max - coin.min) * (0.015 + Math.random() * stepMult);
+
+                if (isGrowing && Math.random() < (0.28 * (1 - heightRatio))) {
+                    step *= 2.8;
+                } else if (!isGrowing && heightRatio > 0.5 && Math.random() < 0.3) {
+                    step *= 2.2;
+                }
+
+                coin.rate = isGrowing
+                    ? Math.min(coin.max, +(coin.rate + step).toFixed(2))
+                    : Math.max(coin.min, +(coin.rate - step).toFixed(2));
+
+                coin.history.push(coin.rate);
+                if (coin.history.length > 12) coin.history.shift();
+            });
+
+            runTradingBots();
+            saveState();
+            renderAll();
+        }
+        function tradeSelectedCoin(action) {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if (!acc.portfolio) acc.portfolio = { CMPX: 0, INF: 0, NCN: 0, CBG: 0, QTX: 0, OZX: 0 };
+
+            const coin = state.markets[state.selectedCoin];
+            const qty = parseFloat(document.getElementById('coinAmountInput').value);
+            const curr = document.getElementById('tradeCurrency').value;
+            if (isNaN(qty) || qty <= 0) return alert("Введите количество акций / монет!");
+
+            const ozixBonus = (action === 'sell' && acc.system === "Озикс") ? 1.15 : 1.0;
+            const grossEur = qty * coin.rate * ozixBonus;
+            const taxMult = action === 'sell' ? (1 - getIncomeTaxRate(acc)) : 1.0;
+            const netEur = grossEur * taxMult;
+
+            if (action === 'buy') {
+                if (curr === 'EUR') {
+                    if (acc.eur < grossEur) return alert(`Нужно ${grossEur.toFixed(2)} €!`);
+                    acc.eur -= grossEur;
+                } else if (curr === 'VI') {
+                    if ((acc.vi || 0) < (grossEur / 10)) return alert(`Нужно ${(grossEur / 10).toFixed(2)} 💠 ВИ!`);
+                    acc.vi -= (grossEur / 10);
+                } else {
+                    if (acc.rub < (grossEur / 100)) return alert(`Нужно ${(grossEur / 100).toFixed(2)} 💎₽!`);
+                    acc.rub -= (grossEur / 100);
+                }
+                acc.portfolio[coin.id] = (acc.portfolio[coin.id] || 0) + qty;
+                addLog(`[БИРЖА] ${acc.name}: куплено ${qty} ${coin.id} по ${(coin.rate / 10).toFixed(2)} 💠 ВИ`);
+            } else {
+                if ((acc.portfolio[coin.id] || 0) < qty) return alert(`Недостаточно ${coin.id}!`);
+                acc.portfolio[coin.id] -= qty;
+                if (curr === 'EUR') acc.eur += netEur;
+                else if (curr === 'VI') acc.vi = (acc.vi || 0) + (netEur / 10);
+                else acc.rub += (netEur / 100);
+                addLog(`[БИРЖА] ${acc.name}: продано ${qty} ${coin.id} (налог ${(getIncomeTaxRate(acc)*100).toFixed(0)}% удержан)`);
+            }
+            document.getElementById('coinAmountInput').value = '';
+            saveState();
+            renderAll();
+        }
+
+        setInterval(updateAllMarkets, 15000);
+
+        function buyBusiness(bizId) {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if (!acc.biz) acc.biz = new Array();
+            if (acc.biz.includes(bizId)) return;
+            const item = businessCatalog.find(b => b.id === bizId);
+            if (item.currency === 'RUB' && acc.rub < item.price) return alert("Мало 💎₽!");
+            if (item.currency === 'VI' && (acc.vi || 0) < item.price) return alert("Мало 💠 ВИ!");
+            if (item.currency === 'EUR' && acc.eur < item.price) return alert("Мало €!");
+
+            if (item.currency === 'RUB') acc.rub -= item.price;
+            else if (item.currency === 'VI') acc.vi -= item.price;
+            else acc.eur -= item.price;
+
+            if (!acc.lastTechIncome) acc.lastTechIncome = Date.now();
+            acc.biz.push(bizId);
+            addLog(`${acc.name}: Приобретён объект "${item.name}"`);
+            saveState();
+            renderAll();
+        }
+
+        function buyTech(techId) {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if (!acc.tech) acc.tech = new Array();
+            if (acc.tech.includes(techId)) return;
+            const item = techCatalog.find(t => t.id === techId);
+            if (item.currency === 'RUB' && acc.rub < item.price) return alert("Мало 💎₽!");
+            if (item.currency === 'VI' && (acc.vi || 0) < item.price) return alert("Мало 💠 ВИ!");
+            if (item.currency === 'EUR' && acc.eur < item.price) return alert("Мало €!");
+            if (item.currency === 'MIN' && (acc.minutes || 0) < item.price) return alert("Мало минут!");
+
+            if (item.currency === 'RUB') acc.rub -= item.price;
+            else if (item.currency === 'VI') acc.vi -= item.price;
+            else if (item.currency === 'EUR') acc.eur -= item.price;
+            else acc.minutes -= item.price;
+
+            if (!acc.lastTechIncome) acc.lastTechIncome = Date.now();
+            acc.tech.push(techId);
+            addLog(`${acc.name}: Куплена техника "${item.name}"`);
+            saveState();
+            renderAll();
+        }
+        function createDeal() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if (acc.creditScore === undefined) acc.creditScore = 500;
+            const type = document.getElementById('dealType').value;
+            const amount = parseFloat(document.getElementById('dealAmount').value);
+            const curr = document.getElementById('dealCurrency').value;
+            let percent = parseFloat(document.getElementById('dealPercent').value);
+            if (isNaN(amount) || amount <= 0 || isNaN(percent)) return alert("Заполните поля!");
+
+            if (type === 'credit' && acc.creditScore < 200) {
+                return alert(`Отказано в кредите! Ваш кредитный рейтинг слишком низок (${acc.creditScore}/1000). Погасите долги.`);
+            }
+
+            if (hasTech(acc, 'ai_server')) percent = type === 'deposit' ? percent + 3 : Math.max(0, percent - 2);
+            if (type === 'credit') {
+                if (acc.creditScore >= 700) percent = Math.max(1, percent - 3);
+                else if (acc.creditScore < 350) percent += 5;
+            }
+
+            if (type === 'deposit') {
+                if (curr === 'RUB' && acc.rub < amount) return alert("Мало 💎₽!");
+                if (curr === 'VI' && (acc.vi || 0) < amount) return alert("Мало 💠 ВИ!");
+                if (curr === 'EUR' && acc.eur < amount) return alert("Мало €!");
+                if (curr === 'RUB') acc.rub -= amount;
+                else if (curr === 'VI') acc.vi -= amount;
+                else acc.eur -= amount;
+            } else {
+                if (curr === 'RUB') acc.rub += amount;
+                else if (curr === 'VI') acc.vi = (acc.vi || 0) + amount;
+                else acc.eur += amount;
+            }
+            acc.deals.push({ id: Date.now().toString(), type, amount, currency: curr, percent, lastUpdate: Date.now() });
+            addLog(`${acc.name}: Оформлен ${type === 'deposit' ? 'вклад' : 'кредит'} на ${amount} ${curr} под ${percent}%`);
+            document.getElementById('dealAmount').value = '';
+            document.getElementById('dealPercent').value = '';
+            saveState();
+            renderAll();
+        }
+
+        function applyDealPercent(id) {
+            const acc = getActiveAccount();
+            const d = acc.deals.find(x => x.id === id);
+            if (!d) return;
+            let gain = d.amount * (d.percent / 100);
+            if (d.type === 'deposit') gain -= applyIncomeTax(acc, gain);
+            d.amount += gain;
+            saveState();
+            renderAll();
+        }
+
+        function closeDeal(id) {
+            const acc = getActiveAccount();
+            if (acc.creditScore === undefined) acc.creditScore = 500;
+            const idx = acc.deals.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const d = acc.deals[idx];
+            if (d.type === 'deposit') {
+                if (d.currency === 'RUB') acc.rub += d.amount;
+                else if (d.currency === 'VI') acc.vi = (acc.vi || 0) + d.amount;
+                else acc.eur += d.amount;
+            } else {
+                if (d.currency === 'RUB' && acc.rub < d.amount) return alert("Мало 💎₽!");
+                if (d.currency === 'VI' && (acc.vi || 0) < d.amount) return alert("Мало 💠 ВИ!");
+                if (d.currency === 'EUR' && acc.eur < d.amount) return alert("Мало €!");
+                if (d.currency === 'RUB') acc.rub -= d.amount;
+                else if (d.currency === 'VI') acc.vi -= d.amount;
+                else acc.eur -= d.amount;
+
+                acc.creditScore = Math.min(1000, acc.creditScore + 40);
+                addLog(`⭐ [РЕЙТИНГ +40] ${acc.name} закрыл кредит! Кредитный рейтинг: ${acc.creditScore}/1000`);
+            }
+            acc.deals.splice(idx, 1);
+            saveState();
+            renderAll();
+        }
+
+        function getTransferFeeRate(acc) {
+            if (isVipActive(acc) || hasTech(acc, 'neon_supercar')) return 0;
+            if (hasTech(acc, 'quantum_phone')) return 0.005;
+            return 0.01;
+        }
+
+        function makeTransfer() {
+            const sender = getActiveAccount();
+            const receiver = state.accounts.find(a => a.id === document.getElementById('transferToSelect').value);
+            if (!sender || !receiver) return alert("Выберите отправителя и получателя!");
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            const curr = document.getElementById('transferCurrency').value;
+            if (isNaN(amount) || amount <= 0) return alert("Введите сумму!");
+            const total = amount * (1 + getTransferFeeRate(sender));
+            if (curr === 'RUB') {
+                if (sender.rub < total) return alert("Мало 💎₽!");
+                sender.rub -= total; receiver.rub += amount;
+            } else if (curr === 'VI') {
+                if ((sender.vi || 0) < total) return alert("Мало 💠 ВИ!");
+                sender.vi -= total; receiver.vi = (receiver.vi || 0) + amount;
+            } else {
+                if (sender.eur < total) return alert("Мало €!");
+                sender.eur -= total; receiver.eur += amount;
+            }
+            addLog(`Перевод: ${sender.name} ➔ ${receiver.name} (${amount} ${curr})`);
+            document.getElementById('transferAmount').value = '';
+            saveState();
+            renderAll();
+        }
+        function updateExchangePreview() {
+            const dir = document.getElementById('exDirection').value;
+            const val = parseFloat(document.getElementById('exAmount').value) || 0;
+            let resText = "0";
+            if (dir === 'MIN_TO_EUR') resText = `${(val / 4).toFixed(2)} €`;
+            else if (dir === 'MIN_TO_VI') resText = `${(val / 20).toFixed(2)} 💠 ВИ`;
+            else if (dir === 'MIN_TO_RUB') resText = `${(val / 200).toFixed(2)} 💎₽`;
+            else if (dir === 'EUR_TO_VI') resText = `${(val / 10).toFixed(2)} 💠 ВИ`;
+            else if (dir === 'VI_TO_EUR') resText = `${(val * 10).toFixed(2)} €`;
+            else if (dir === 'VI_TO_RUB') resText = `${(val / 10).toFixed(2)} 💎₽`;
+            else if (dir === 'RUB_TO_VI') resText = `${(val * 10).toFixed(2)} 💠 ВИ`;
+            else if (dir === 'EUR_TO_RUB') resText = `${(val / 100).toFixed(2)} 💎₽`;
+            else if (dir === 'RUB_TO_EUR') resText = `${(val * 100).toFixed(2)} €`;
+            document.getElementById('exResultPreview').innerText = resText;
+        }
+
+        function executeExchange() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            if (acc.vi === undefined) acc.vi = 0;
+            const dir = document.getElementById('exDirection').value;
+            const val = parseFloat(document.getElementById('exAmount').value);
+            if (isNaN(val) || val <= 0) return alert("Введите сумму обмена!");
+
+            if (dir === 'MIN_TO_EUR') {
+                if ((acc.minutes || 0) < val) return alert("Недостаточно минут!");
+                acc.minutes -= val; acc.eur += val / 4;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} мин. ➔ ${(val / 4).toFixed(2)} €`);
+            } else if (dir === 'MIN_TO_VI') {
+                if ((acc.minutes || 0) < val) return alert("Недостаточно минут!");
+                acc.minutes -= val; acc.vi += val / 20;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} мин. ➔ ${(val / 20).toFixed(2)} 💠 ВИ`);
+            } else if (dir === 'MIN_TO_RUB') {
+                if ((acc.minutes || 0) < val) return alert("Недостаточно минут!");
+                acc.minutes -= val; acc.rub += val / 200;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} мин. ➔ ${(val / 200).toFixed(2)} 💎₽`);
+            } else if (dir === 'EUR_TO_VI') {
+                if (acc.eur < val) return alert("Недостаточно €!");
+                acc.eur -= val; acc.vi += val / 10;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} € ➔ ${(val / 10).toFixed(2)} 💠 ВИ`);
+            } else if (dir === 'VI_TO_EUR') {
+                if (acc.vi < val) return alert("Недостаточно 💠 ВИ!");
+                acc.vi -= val; acc.eur += val * 10;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} 💠 ВИ ➔ ${(val * 10).toFixed(2)} €`);
+            } else if (dir === 'VI_TO_RUB') {
+                if (acc.vi < val) return alert("Недостаточно 💠 ВИ!");
+                acc.vi -= val; acc.rub += val / 10;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} 💠 ВИ ➔ ${(val / 10).toFixed(2)} 💎₽`);
+            } else if (dir === 'RUB_TO_VI') {
+                if (acc.rub < val) return alert("Недостаточно 💎₽!");
+                acc.rub -= val; acc.vi += val * 10;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} 💎₽ ➔ ${(val * 10).toFixed(2)} 💠 ВИ`);
+            } else if (dir === 'EUR_TO_RUB') {
+                if (acc.eur < val) return alert("Недостаточно €!");
+                acc.eur -= val; acc.rub += val / 100;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} € ➔ ${(val / 100).toFixed(2)} 💎₽`);
+            } else if (dir === 'RUB_TO_EUR') {
+                if (acc.rub < val) return alert("Недостаточно 💎₽!");
+                acc.rub -= val; acc.eur += val * 100;
+                addLog(`[ОБМЕННИК] ${acc.name}: ${val} 💎₽ ➔ ${(val * 100).toFixed(2)} €`);
+            }
+            document.getElementById('exAmount').value = '';
+            updateExchangePreview();
+            saveState();
+            renderAll();
+        }
+
+        function calcMinutes() {
+            const acc = getActiveAccount();
+            const val = parseFloat(document.getElementById('convInput').value) || 0;
+            const curr = document.getElementById('convCurrency').value;
+            let mins = curr === 'RUB' ? val * 5 : (curr === 'VI' ? val * 1 : val * 0.25);
+            if (hasTech(acc, 'chrono_watch')) mins = mins * 1.2;
+            document.getElementById('convResult').innerText = `${+mins.toFixed(2)} минут`;
+        }
+
+        function buyMinutes() {
+            const acc = getActiveAccount();
+            if (!acc) return alert("Выберите аккаунт!");
+            const val = parseFloat(document.getElementById('convInput').value);
+            const curr = document.getElementById('convCurrency').value;
+            if (isNaN(val) || val <= 0) return alert("Введите сумму!");
+            let mins = curr === 'RUB' ? val * 5 : (curr === 'VI' ? val * 1 : val * 0.25);
+            if (hasTech(acc, 'chrono_watch')) mins = +(mins * 1.2).toFixed(2);
+            if (curr === 'RUB') {
+                if (acc.rub < val) return alert("Мало 💎₽!");
+                acc.rub -= val;
+            } else if (curr === 'VI') {
+                if ((acc.vi || 0) < val) return alert("Мало 💠 ВИ!");
+                acc.vi -= val;
+            } else {
+                if (acc.eur < val) return alert("Мало €!");
+                acc.eur -= val;
+            }
+            acc.minutes = +((acc.minutes || 0) + mins).toFixed(2);
+            addLog(`${acc.name}: Обмен на ${mins} минут`);
+            document.getElementById('convInput').value = '';
+            calcMinutes();
+            saveState();
+            renderAll();
+        }
+        function updateMenuStats() {
+            const box = document.getElementById('menuStatsSummary');
+            if (!box) return;
+            const acc = getActiveAccount();
+            if (!acc) {
+                box.innerHTML = 'Аккаунтов пока нет. Войдите в терминал, чтобы открыть первый счет.';
+            } else {
+                box.innerHTML = `Активный профиль: <strong style="color:var(--neon-green);">${acc.name}</strong> (${acc.system})<br>Баланс: <strong style="color:var(--neon-gold);">${acc.rub.toFixed(2)} 💎₽</strong> | <strong style="color:var(--neon-purple);">${(acc.vi || 0).toFixed(2)} 💠 ВИ</strong> | <strong style="color:var(--neon-cyan);">${acc.eur.toFixed(2)} €</strong>`;
+            }
+        }
+
+        function renderAll() {
+            const select = document.getElementById('activeAccountSelect');
+            const tSelect = document.getElementById('transferToSelect');
+            const synSelect = document.getElementById('synPartnerSelect');
+            const miniBar = document.getElementById('miniStatusBar');
+            select.innerHTML = '';
+            tSelect.innerHTML = '<option value="">Выберите получателя</option>';
+            synSelect.innerHTML = '<option value="">Выберите партнёра (2-й аккаунт)</option>';
+
+            const active = getActiveAccount();
+            const season = getCurrentSeason();
+            updateMenuStats();
+
+            document.getElementById('newsTickerBox').innerHTML = `
+                <span>📰 <strong>СВОДКА:</strong> ${state.currentNews}</span>
+                <span class="tag purple" id="seasonBadge">${season.name} (Доход x${season.bizMult})</span>
+            `;
+
+            document.getElementById('coinsSelectorList').innerHTML = Object.values(state.markets).map(c => {
+                const isSel = c.id === state.selectedCoin;
+                const owned = active && active.portfolio ? (active.portfolio[c.id] || 0) : 0;
+                const priceVi = (c.rate / 10).toFixed(2);
+                return `
+                    <div class="coin-card ${isSel ? 'selected' : ''}" onclick="selectCoin('${c.id}')" style="cursor:pointer;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <strong>${c.name}</strong>
+                            <span class="tag gold">${priceVi} 💠 ВИ (${c.rate.toFixed(0)} €)</span>
+                        </div>
+                        <div style="font-size:12px; color:var(--text-muted);">В портфеле: <strong style="color:#fff;">${owned.toFixed(2)} шт.</strong> | Дивиденды: <span style="color:var(--neon-green);">${c.divVi} ВИ/сут</span></div>
+                    </div>
+                `;
+            }).join('');
+
+            const selCoin = state.markets[state.selectedCoin];
+            document.getElementById('selectedCoinTitle').innerText = `💼 Терминал: ${selCoin.name}`;
+            document.getElementById('selectedCoinPrice').innerText = `${(selCoin.rate / 10).toFixed(2)} 💠 ВИ (${selCoin.rate.toFixed(2)} €)`;
+            document.getElementById('selectedCoinDesc').innerText = selCoin.desc;
+            document.getElementById('coinOwnedLabel').innerText = `${active && active.portfolio ? (active.portfolio[selCoin.id] || 0).toFixed(2) : '0.00'} ${selCoin.id}`;
+            document.getElementById('tradeButtonsRow').style.display = 'flex';
+
+            const maxRate = Math.max(...selCoin.history, 1);
+            document.getElementById('coinChart').innerHTML = selCoin.history.map(r => {
+                const h = Math.max(8, Math.round((r / maxRate) * 100));
+                return `<div class="bar-col" style="height: ${h}%;" title="${(r / 10).toFixed(2)} 💠 ВИ (${r} €)"></div>`;
+            }).join('');
+            renderForbes();
+            renderAuction();
+            renderSyndicates();
+
+            if (state.accounts.length === 0) {
+                select.innerHTML = '<option value="">-- Нет аккаунтов --</option>';
+                miniBar.innerHTML = '<span style="color: var(--text-muted);">Аккаунт не создан</span>';
+                document.getElementById('activeCardDisplay').innerHTML = '<p style="color: var(--text-muted);">Создайте первый аккаунт.</p>';
+                document.getElementById('manualBalanceControls').style.display = 'none';
+                document.getElementById('billsStatusBox').innerHTML = '<p style="color:var(--text-muted);">Создайте аккаунт.</p>';
+                renderBusinessShop(null);
+                renderTechShop(null);
+                renderOffshoreAndPawn(null);
+                renderLogs();
+                return;
+            }
+
+            state.accounts.forEach(acc => {
+                const opt = document.createElement('option');
+                opt.value = acc.id; opt.text = `${acc.name} (${acc.system})`;
+                if (acc.id === state.activeId) opt.selected = true;
+                select.appendChild(opt);
+                if (acc.id !== state.activeId) {
+                    const tOpt = document.createElement('option');
+                    tOpt.value = acc.id; tOpt.text = `${acc.name} [${acc.system}]`;
+                    tSelect.appendChild(tOpt);
+
+                    const sOpt = document.createElement('option');
+                    sOpt.value = acc.id; sOpt.text = `${acc.name} (${acc.system})`;
+                    synSelect.appendChild(sOpt);
+                }
+            });
+            if (active) {
+                ensureBillsStruct(active);
+                const vip = isVipActive(active);
+                const currentTaxPct = (getIncomeTaxRate(active) * 100).toFixed(0);
+                const score = active.creditScore !== undefined ? active.creditScore : 500;
+
+                document.getElementById('manualBalanceControls').style.display = 'block';
+                document.getElementById('transferFeeBadge').innerText = `Комиссия ${(getTransferFeeRate(active) * 100).toFixed(1)}%`;
+                document.getElementById('incomeTaxBadge').innerText = `Налог на доход: ${currentTaxPct}%`;
+                document.getElementById('creditScoreBadge').innerText = `Рейтинг: ${score} / 1000`;
+                document.getElementById('dealRatingHint').innerText = `Рейтинг: ${score}`;
+
+                document.getElementById('vipStatusTag').innerText = vip ? '👑 VIP АКТИВЕН' : 'Не активна';
+                document.getElementById('vipToggleBtn').innerText = vip ? '👑 Продлить VIP ещё на 24ч (5 💠 ВИ)' : '👑 Активировать VIP (5 💠 ВИ)';
+
+                const botActive = active.bot && active.bot.active;
+                document.getElementById('botStatusTag').innerText = botActive ? `Работает (Бюджет: ${active.bot.budgetVi.toFixed(1)} ВИ)` : 'Выключен';
+                document.getElementById('botToggleBtn').innerText = botActive ? '⏹ Остановить бота и забрать бюджет' : '🤖 Запустить Авто-бота';
+
+                const rentCutPct = Math.round((1 - getRentMultiplier(active)) * 100);
+                document.getElementById('rentDiscountBadge').innerText = `Скидка на жильё: ${rentCutPct}%`;
+
+                document.getElementById('taxAmountInput').value = active.bills.taxAmount;
+                document.getElementById('taxCurrencySelect').value = active.bills.taxCurr;
+                document.getElementById('rentAmountInput').value = active.bills.rentAmount;
+                document.getElementById('rentCurrencySelect').value = active.bills.rentCurr;
+
+                const b = active.bills;
+                const hasDebt = b.debtEur > 0 || b.debtVi > 0 || b.debtRub > 0;
+                document.getElementById('billsStatusBox').innerHTML = `
+                    <div class="list-item" style="border-left: 3px solid var(--neon-cyan);">
+                        <div>
+                            <div style="font-size:13px;">🏛️ Имущ. налог: <strong>${b.taxAmount} ${b.taxCurr} / 24ч</strong></div>
+                            <div style="font-size:13px;">🏠 Жильё: <strong>${b.rentAmount} ${b.rentCurr} / 24ч</strong> ${rentCutPct > 0 ? '(Скидка ' + rentCutPct + '%)' : ''}</div>
+                        </div>
+                    </div>
+                    <div class="list-item" style="border-left: 3px solid ${hasDebt ? 'var(--neon-red)' : 'var(--neon-green)'};">
+                        <div>
+                            <strong style="color:${hasDebt ? 'var(--neon-red)' : 'var(--neon-green)'};">
+                                ${hasDebt ? '⚠️ НАКОПЛЕННЫЙ ДОЛГ:' : '✔ ДОЛГОВ НЕТ'}
+                            </strong><br>
+                            <span style="font-size:13px;">${b.debtRub.toFixed(2)} 💎₽ | ${b.debtVi.toFixed(2)} 💠 ВИ | ${b.debtEur.toFixed(2)} €</span>
+                        </div>
+                    </div>
+                `;
+
+                miniBar.innerHTML = `
+                    <div>👤 <strong>${active.name}</strong> <span class="tag">${active.system}</span> ${vip ? '<span class="tag gold">👑 VIP</span>' : ''}</div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <span>Редкие ₽: <strong style="color:var(--neon-gold);">${active.rub.toFixed(2)} 💎₽</strong></span>
+                        <span>ВИ: <strong style="color:var(--neon-purple);">${(active.vi || 0).toFixed(2)} 💠 ВИ</strong></span>
+                        <span>Евро: <strong style="color:var(--neon-cyan);">${active.eur.toFixed(2)} €</strong></span>
+                        <span>Время: <strong>${active.minutes || 0} мин.</strong></span>
+                    </div>
+                `;
+
+                document.getElementById('activeCardDisplay').innerHTML = `
+                    <div class="bank-card ${vip ? 'vip-card' : ''}">
+                        <div class="card-system">${active.system} ${vip ? '👑' : ''}</div>
+                        <div class="card-owner">Владелец: <strong>${active.name}</strong> • Статус: <strong style="color:var(--neon-gold);">${getStatusTitle(calcAccountNetWorthRub(active))}</strong></div>
+                        <div class="card-balances">
+                            <div class="bal-box"><div style="font-size:11px; color:var(--neon-gold);">💎 РУБЛИ</div><div class="bal-amount" style="color:var(--neon-gold);">${active.rub.toFixed(2)} ₽</div></div>
+                            <div class="bal-box vi"><div style="font-size:11px; color:var(--neon-purple);">💠 ВИ</div><div class="bal-amount" style="color:var(--neon-purple);">${(active.vi || 0).toFixed(2)} ВИ</div></div>
+                            <div class="bal-box euro"><div style="font-size:11px; color:var(--text-muted);">ЕВРО (ДЕШ.)</div><div class="bal-amount" style="color:var(--neon-cyan);">${active.eur.toFixed(2)} €</div></div>
+                        </div>
+                        <div style="margin-bottom:8px; font-size:12px;">⏱ Время: <strong>${active.minutes || 0} мин.</strong> | ⭐ Кредитный рейтинг: <strong>${score}/1000</strong></div>
+                        <div class="card-perk">🎁 ${active.perk}</div>
+                    </div>
+                `;
+
+                const dealsBox = document.getElementById('dealsList');
+                document.getElementById('dealsCountBadge').innerText = `${active.deals.length} активных`;
+                dealsBox.innerHTML = active.deals.map(d => `
+                    <div class="list-item">
+                        <div>
+                            <strong style="color:${d.type === 'deposit' ? 'var(--neon-green)' : 'var(--neon-red)'};">${d.type === 'deposit' ? 'ВКЛАД' : 'КРЕДИТ'} (${d.percent}%)</strong><br>
+                            <span>${d.amount.toFixed(2)} ${d.currency}</span>
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button onclick="applyDealPercent('${d.id}')" style="width:auto; padding:5px 8px; font-size:11px; margin:0;">+${d.percent}%</button>
+                            <button class="cyan-btn" onclick="closeDeal('${d.id}')" style="width:auto; padding:5px 8px; font-size:11px; margin:0;">Закрыть</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                renderBusinessShop(active);
+                renderTechShop(active);
+                renderOffshoreAndPawn(active);
+                calcMinutes();
+            }
+            renderLogs();
+        }
+        function renderForbes() {
+            const box = document.getElementById('forbesList');
+            if (!box) return;
+            if (state.accounts.length === 0) {
+                box.innerHTML = '<p style="color:var(--text-muted);">Нет созданных аккаунтов.</p>';
+                return;
+            }
+            const ranked = [...state.accounts]
+                .map(acc => ({ acc, worth: calcAccountNetWorthRub(acc) }))
+                .sort((a, b) => b.worth - a.worth);
+
+            box.innerHTML = ranked.map((item, idx) => {
+                const a = item.acc;
+                const score = a.creditScore !== undefined ? a.creditScore : 500;
+                const status = getStatusTitle(item.worth);
+                return `
+                    <div class="list-item" style="border-left: 3px solid ${idx === 0 ? 'var(--neon-gold)' : 'var(--neon-cyan)'};">
+                        <div>
+                            <strong style="font-size:14px; color:${idx === 0 ? 'var(--neon-gold)' : '#fff'};">#${idx + 1} ${a.name}</strong>
+                            <span class="tag">${a.system}</span>
+                            <span class="tag gold">${status}</span><br>
+                            <span style="font-size:11px; color:var(--text-muted);">Кредитный рейтинг: <strong style="color:${score >= 500 ? 'var(--neon-green)' : 'var(--neon-red)'};">${score}/1000</strong></span>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:10px; color:var(--text-muted);">КАПИТАЛ (БЕЗ ОФШОРА):</div>
+                            <strong style="font-size:16px; color:var(--neon-gold);">${item.worth.toFixed(2)} 💎₽</strong>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAuction() {
+            const box = document.getElementById('auctionLotBox');
+            const lot = state.auction;
+            if (!box || !lot) return;
+            const step = Math.max(2, Math.round(lot.currentBid * 0.15));
+            const nextBid = lot.leaderId ? (lot.currentBid + step) : lot.currentBid;
+            box.innerHTML = `
+                <div class="tech-card owned">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                        <strong style="font-size:15px; color:var(--neon-gold);">${lot.title}</strong>
+                        <span class="tag gold">Текущая ставка: ${lot.currentBid} 💠 ВИ</span>
+                    </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">${lot.desc}</p>
+                    <div style="font-size:13px; margin-bottom:12px;">Лидер торгов: <strong style="color:var(--neon-green);">${lot.leaderName}</strong></div>
+                    <div class="flex-row">
+                        <button class="gold-btn" onclick="placeAuctionBid()">🔨 Сделать ставку (${nextBid} 💠 ВИ)</button>
+                        <button class="cyan-btn" onclick="finishAuctionLot()">🏆 Завершить и выдать лот</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSyndicates() {
+            const box = document.getElementById('syndicatesList');
+            if (!box) return;
+            if (!state.syndicates || state.syndicates.length === 0) {
+                box.innerHTML = '<p style="color:var(--text-muted); font-size:12px;">Пока нет созданных синдикатов.</p>';
+                return;
+            }
+            box.innerHTML = state.syndicates.map(s => `
+                <div class="list-item" style="border-left: 3px solid var(--neon-purple);">
+                    <div>
+                        <strong style="color:var(--neon-purple);">🤝 ${s.name}</strong><br>
+                        <span style="font-size:12px;">Партнёры: <strong>${s.ownerName}</strong> + <strong>${s.partnerName}</strong></span><br>
+                        <span style="font-size:12px;">Казна: <strong style="color:var(--neon-gold);">${s.treasuryVi.toFixed(2)} 💠 ВИ</strong> (+20% при выплате)</span>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <button class="purple-btn" onclick="contributeSyndicate('${s.id}')" style="width:auto; padding:6px 9px; font-size:11px; margin:0;">+10 💠 ВИ в казну</button>
+                        <button class="gold-btn" onclick="payoutSyndicate('${s.id}')" style="width:auto; padding:6px 9px; font-size:11px; margin:0;">💰 Выплатить 50/50</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderOffshoreAndPawn(acc) {
+            const offBox = document.getElementById('offshoreBalanceBox');
+            const pawnBox = document.getElementById('pawnshopList');
+            if (!acc) {
+                offBox.innerHTML = '<p style="color:var(--text-muted); font-size:12px;">Выберите аккаунт.</p>';
+                pawnBox.innerHTML = '';
+                return;
+            }
+            ensureBillsStruct(acc);
+            offBox.innerHTML = `
+                <div class="list-item" style="border-left: 3px solid var(--neon-purple);">
+                    <span>В тайной ячейке: <strong>${acc.offshore.rub.toFixed(2)} 💎₽</strong> | <strong>${acc.offshore.vi.toFixed(2)} 💠 ВИ</strong> | <strong>${acc.offshore.eur.toFixed(2)} €</strong></span>
+                </div>
+            `;
+
+            let html = '';
+            (acc.tech || []).forEach(tId => {
+                const it = techCatalog.find(x => x.id === tId);
+                if (it && it.currency !== 'MIN') {
+                    html += `<div class="list-item"><span>${it.name}</span><button class="gold-btn" onclick="pawnItem('tech','${it.id}')" style="width:auto; padding:5px 8px; font-size:11px; margin:0;">Заложить за ${(it.price*0.6).toFixed(1)} ${it.currency}</button></div>`;
+                }
+            });
+            (acc.biz || []).forEach(bId => {
+                const it = businessCatalog.find(x => x.id === bId);
+                if (it) {
+                    html += `<div class="list-item"><span>${it.name}</span><button class="gold-btn" onclick="pawnItem('biz','${it.id}')" style="width:auto; padding:5px 8px; font-size:11px; margin:0;">Заложить за ${(it.price*0.6).toFixed(1)} ${it.currency}</button></div>`;
+                }
+            });
+            (acc.pawned || []).forEach((p, idx) => {
+                html += `<div class="list-item" style="border-left:3px solid var(--neon-red);"><span>🔒 В залоге: <strong>${p.name}</strong></span><button class="cyan-btn" onclick="redeemPawnItem(${idx})" style="width:auto; padding:5px 8px; font-size:11px; margin:0;">Выкупить за ${p.redeemPrice} ${p.currency}</button></div>`;
+            });
+
+            pawnBox.innerHTML = html || '<p style="color:var(--text-muted); font-size:12px;">Нет доступного имущества для залога.</p>';
+        }
+        function renderBusinessShop(acc) {
+            document.getElementById('businessShopList').innerHTML = businessCatalog.map(item => {
+                const owned = acc && acc.biz && acc.biz.includes(item.id);
+                const pawned = acc && acc.pawned && acc.pawned.some(p => p.itemId === item.id);
+                return `
+                    <div class="tech-card ${owned ? 'owned' : ''}">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                            <strong>${item.name}</strong>
+                            <span class="tag gold">${owned ? 'В СОБСТВЕННОСТИ' : (pawned ? 'В ЛОМБАРДЕ' : item.priceLabel)}</span>
+                        </div>
+                        <div style="font-size:12px; color:var(--neon-green); margin-bottom:8px;">${item.desc}</div>
+                        ${owned || pawned
+                            ? '<button disabled style="margin:0; padding:6px;">✔ Приобретено</button>' 
+                            : `<button class="gold-btn" onclick="buyBusiness('${item.id}')" style="margin:0; padding:6px;">Купить за ${item.priceLabel}</button>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTechShop(acc) {
+            document.getElementById('techShopList').innerHTML = techCatalog.map(item => {
+                const owned = acc && acc.tech && acc.tech.includes(item.id);
+                const pawned = acc && acc.pawned && acc.pawned.some(p => p.itemId === item.id);
+                return `
+                    <div class="tech-card ${owned ? 'owned' : ''}">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                            <strong>${item.name}</strong>
+                            <span class="tag gold">${owned ? 'КУПЛЕНО' : (pawned ? 'В ЛОМБАРДЕ' : item.priceLabel)}</span>
+                        </div>
+                        <div style="font-size:12px; color:var(--neon-green); margin-bottom:8px;">${item.desc}</div>
+                        ${owned || pawned
+                            ? '<button disabled style="margin:0; padding:6px;">✔ Приобретено</button>' 
+                            : `<button class="gold-btn" onclick="buyTech('${item.id}')" style="margin:0; padding:6px;">Купить за ${item.priceLabel}</button>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLogs() {
+            document.getElementById('logBox').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+        }
+
+        function resetAllData() {
+            if (confirm("Удалить все данные?")) {
+                localStorage.removeItem('neonBankData');
+                state = {
+                    accounts: new Array(),
+                    activeId: null,
+                    logs: new Array(),
+                    selectedCoin: "CMPX",
+                    seasonIndex: 1,
+                    currentNews: "Рынок стабилен. Нажмите «Новость» или ждите свежих событий.",
+                    taxHolidayUntil: 0,
+                    auction: null,
+                    syndicates: new Array(),
+                    markets: getDefaultMarkets()
+                };
+                spawnAuctionLot(true);
+                renderAll();
+            }
+        }
+
+        loadState();
+    </script>
+</body>
+</html>
+
